@@ -21,6 +21,26 @@ namespace SpeechRestruct
         internal bool BundledRuntime { get { return Provider == 0 || Provider == 3; } }
         internal bool OpenAiCompatible { get { return Provider == 2; } }
         internal string ApiKey { get; private set; }
+        internal string DisplayName
+        {
+            get { return Provider == 0 ? "Qwen2.5 1.5B Instruct" : Provider == 3 ? Path.GetFileNameWithoutExtension(Model) : Model; }
+        }
+
+        internal string LocalWeightPath
+        {
+            get
+            {
+                return Provider == 0 ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LocalAI",
+                    "qwen2.5-1.5b-instruct-q4_k_m.gguf") : Model;
+            }
+        }
+
+        internal long LocalWeightBytes()
+        {
+            try { return new FileInfo(LocalWeightPath).Length; }
+            catch (IOException) { return 0; }
+            catch (UnauthorizedAccessException) { return 0; }
+        }
 
         private FormatterProfile(int provider, string endpoint, string model)
         { Provider = provider; Endpoint = endpoint; Model = model; }

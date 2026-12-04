@@ -26,6 +26,18 @@ namespace SpeechRestruct
 
         public bool Available { get { return File.Exists(cli) && File.Exists(model); } }
 
+        internal string TranscribeWithRetry(byte[] pcm, CancellationToken cancellation, string vocabulary, DraftTranscription draft)
+        {
+            try { return draft == null ? Transcribe(pcm, cancellation, vocabulary) : draft.Finish(pcm, cancellation); }
+            catch (Exception error)
+            {
+                if (!(error is IOException) && !(error is InvalidOperationException) &&
+                    !(error is System.ComponentModel.Win32Exception)) throw;
+                cancellation.ThrowIfCancellationRequested();
+                return Transcribe(pcm, cancellation, vocabulary);
+            }
+        }
+
         public string Transcribe(byte[] pcm, CancellationToken cancellation, string vocabulary = null)
         {
             if (pcm.Length < 4800) return "";
@@ -42,6 +54,7 @@ namespace SpeechRestruct
                 WorkingDirectory = Path.GetDirectoryName(cli)
             };
             using (var process = Process.Start(info))
+            using (SpeechRestructMemory.Track(process))
             using (cancellation.Register(delegate
             {
                 try { if (!process.HasExited) process.Kill(); }
@@ -356,6 +369,8 @@ namespace SpeechRestruct
             Read(false);
             return pcm.ToArray();
         }
+
+        public byte[] BufferedAudio() { return pcm.ToArray(); }
 
         public void Dispose()
         {

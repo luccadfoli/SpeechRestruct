@@ -27,6 +27,7 @@ namespace SpeechRestruct
             Application.SetCompatibleTextRenderingDefault(false);
             bool layoutPreview = Array.IndexOf(args, "--layout-preview") >= 0;
             bool smoke = layoutPreview || Array.IndexOf(args, "--smoke-test") >= 0;
+            if (smoke) Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
             bool showSettings = Array.IndexOf(args, "--show-settings") >= 0;
             int modelTest = Array.IndexOf(args, "--model-test");
             try
@@ -38,6 +39,9 @@ namespace SpeechRestruct
                 if (Array.IndexOf(args, "--revision-test") >= 0) return TestSpokenRevision();
                 if (Array.IndexOf(args, "--structure-test") >= 0) return TestStructure();
                 if (Array.IndexOf(args, "--stream-test") >= 0) return TestStreaming();
+                if (Array.IndexOf(args, "--fullscreen-test") >= 0) return TestFullscreenIndicator();
+                if (Array.IndexOf(args, "--recovery-test") >= 0) return TestRecovery();
+                if (Array.IndexOf(args, "--ask-ai-test") >= 0) return TestAskAi();
                 if (Array.IndexOf(args, "--microphone-test") >= 0) return TestMicrophone();
                 if (Array.IndexOf(args, "--history-test") >= 0) return TestHistory();
                 if (Array.IndexOf(args, "--input-tools-test") >= 0) return TestInputTools();
@@ -63,12 +67,120 @@ namespace SpeechRestruct
             }
             catch (Exception error)
             {
+                if (smoke) Console.Error.WriteLine(error);
                 if (!smoke && modelTest < 0 && Array.IndexOf(args, "--pipeline-test") < 0 && Array.IndexOf(args, "--microphone-test") < 0 &&
                     Array.IndexOf(args, "--fidelity-test") < 0 && Array.IndexOf(args, "--history-test") < 0 &&
                     Array.IndexOf(args, "--input-tools-test") < 0 && Array.IndexOf(args, "--revision-test") < 0 &&
-                    Array.IndexOf(args, "--structure-test") < 0 && Array.IndexOf(args, "--stream-test") < 0)
+                    Array.IndexOf(args, "--structure-test") < 0 && Array.IndexOf(args, "--stream-test") < 0 &&
+                    Array.IndexOf(args, "--fullscreen-test") < 0 && Array.IndexOf(args, "--recovery-test") < 0 &&
+                    Array.IndexOf(args, "--ask-ai-test") < 0)
                     MessageBox.Show(error.Message, "SpeechRestruct", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
+            }
+        }
+
+        private static int TestAskAi()
+        {
+            try
+            {
+                using (var memory = new MemoryStream())
+                using (var voice = new System.Speech.Synthesis.SpeechSynthesizer())
+                {
+                    var profile = FormatterProfile.Create(0, null, null);
+                    voice.SetOutputToAudioStream(memory, new System.Speech.AudioFormat.SpeechAudioFormatInfo(16000,
+                        System.Speech.AudioFormat.AudioBitsPerSample.Sixteen, System.Speech.AudioFormat.AudioChannel.Mono));
+                    voice.Speak("What color is fresh grass? Please answer with one word.");
+                    voice.SetOutputToNull();
+                    var question = new Whisper(Application.StartupPath).Transcribe(memory.ToArray(), CancellationToken.None);
+                    if (question.IndexOf("grass", StringComparison.OrdinalIgnoreCase) < 0)
+                    {
+                        Console.Error.WriteLine("The test question was transcribed as: " + question);
+                        return 77;
+                    }
+                    var answer = LocalFormatter.Ask(question, profile, CancellationToken.None);
+                    if (answer.IndexOf("green", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                        answer.IndexOf("fresh grass?", StringComparison.OrdinalIgnoreCase) < 0) return 0;
+                    Console.Error.WriteLine("Question: " + question + Environment.NewLine + "Answer: " + answer);
+                    return 78;
+                }
+            }
+            catch (Exception error) { Console.Error.WriteLine(error.Message); return 79; }
+        }
+
+        private static int TestRecovery()
+        {
+            const string transcript = "Um, first, bring the chairs. Second, book a table at 715. Oh, and don't invite Sam yet.";
+            string expected = LocalFormatter.BasicEdit(transcript);
+            if (!expected.Contains("- Bring the chairs.") || !expected.Contains("- Book a table at 7:15.") ||
+                !expected.Contains(Environment.NewLine + Environment.NewLine + "Oh, and don't invite Sam yet.")) return 72;
+            var socket = new System.Net.Sockets.Socket(System.Net.Sockets.AddressFamily.InterNetwork,
+                System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Tcp);
+            using (socket)
+            {
+                // Reserve the port without accepting requests, to force a local connection failure.
+                socket.Bind(new IPEndPoint(IPAddress.Loopback, 0));
+                int port = ((IPEndPoint)socket.LocalEndPoint).Port;
+                var unavailable = FormatterProfile.Create(2, "http://127.0.0.1:" + port, "test");
+                if (LocalFormatter.FormatLong(transcript, 2, CancellationToken.None, unavailable) != expected) return 73;
+            }
+            using (var session = new LocalFormatter.ModelSession(FormatterProfile.Create(0, null, null)))
+            {
+                var connection = session.GetProfile(CancellationToken.None);
+                if (!object.ReferenceEquals(connection, session.GetProfile(CancellationToken.None))) return 74;
+                using (var app = Process.GetCurrentProcess())
+                    if (SpeechRestructMemory.WorkingSetBytes() < app.WorkingSet64 + 32 * 1024 * 1024) return 76;
+                string edited = LocalFormatter.FormatLong(transcript, 2, CancellationToken.None, null, session: session);
+                return LocalFormatter.PreservesWords(expected, edited) && edited.Contains("7:15") ? 0 : 75;
+            }
+        }
+
+        private static int TestFullscreenIndicator()
+        {
+            using (var preview = new FloatingControl { Size = new Size(68, 22) })
+            using (var foreground = new Form { Text = "SpeechRestruct fullscreen test", TopMost = true })
+            using (var timer = new Timer { Interval = 250 })
+            {
+                int stage = 0, result = 67;
+                preview.Controls.Add(preview.Indicator);
+                preview.Show();
+                foreground.Shown += delegate
+                {
+                    foreground.WindowState = FormWindowState.Maximized;
+                    timer.Start();
+                };
+                timer.Tick += delegate
+                {
+                    var screen = Screen.FromHandle(foreground.Handle);
+                    preview.Location = FloatingControl.Clamp(screen.WorkingArea.Location, preview.Size, screen.WorkingArea);
+                    preview.UpdateFullscreenVisibility(foreground.Handle);
+                    if (preview.IsIndicatorVisible != (stage != 1))
+                    {
+                        Console.Error.WriteLine("Stage {0}: visible={1}, window={2}, screen={3}.",
+                            stage, preview.IsIndicatorVisible, foreground.Bounds, screen.Bounds);
+                        result = 67 + stage;
+                        foreground.Close();
+                        return;
+                    }
+                    if (stage == 0)
+                    {
+                        foreground.WindowState = FormWindowState.Normal;
+                        foreground.FormBorderStyle = FormBorderStyle.None;
+                        foreground.Bounds = screen.Bounds;
+                    }
+                    else if (stage == 1)
+                    {
+                        foreground.FormBorderStyle = FormBorderStyle.Sizable;
+                        foreground.Bounds = new Rectangle(screen.WorkingArea.Location, new Size(500, 320));
+                    }
+                    else
+                    {
+                        result = 0;
+                        foreground.Close();
+                    }
+                    stage++;
+                };
+                Application.Run(foreground);
+                return result;
             }
         }
 
@@ -446,24 +558,36 @@ namespace SpeechRestruct
 
     internal sealed class DesktopApp : ApplicationContext
     {
-        private static readonly Color Background = Color.FromArgb(25, 27, 31);
-        private static readonly Color SidebarColor = Color.FromArgb(20, 22, 26);
-        private static readonly Color Surface = Color.FromArgb(34, 37, 43);
-        private static readonly Color Foreground = Color.FromArgb(239, 240, 244);
-        private static readonly Color Muted = Color.FromArgb(168, 174, 186);
-        private static readonly Color Accent = Color.FromArgb(165, 199, 245);
+        private static readonly Color Background = Color.FromArgb(22, 26, 34);
+        private static readonly Color SidebarColor = Color.FromArgb(17, 21, 28);
+        private static readonly Color Surface = Color.FromArgb(34, 41, 53);
+        private static readonly Color Foreground = Color.FromArgb(239, 244, 252);
+        private static readonly Color Muted = Color.FromArgb(173, 186, 204);
+        private static readonly Color Accent = Color.FromArgb(159, 206, 251);
         private const string PreferenceKey = @"Software\SpeechRestruct";
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const int DefaultMode = 2;
         private readonly Form settings = new Form();
         private readonly Icon appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         private readonly FloatingControl floating = new FloatingControl();
+        private readonly FloatingControl arrowWindow = new FloatingControl(false);
+        private readonly FloatingControl bubbleMenu = new FloatingControl(false);
+        private readonly OverlayButton bubbleArrow = new OverlayButton(true);
+        private readonly BubbleMenuSurface menuSurface = new BubbleMenuSurface();
+        private DateTime keepBubbleMenuUntil, keepArrowUntil;
+        private AskAnswerWindow askWindow;
+        private bool asking;
         private readonly CheckBox startup = new CheckBox(), warm = new CheckBox();
         private readonly CheckBox rememberPill = new CheckBox();
         private Button resetPill, quitButton;
         private readonly Label status = new Label(), memory = new Label();
         private readonly ProgressBar generationProgress = new ProgressBar();
-        private readonly Panel ramTrack = new Panel(), ramFill = new Panel();
+        private readonly Panel ramTrack = new Panel(), ramFill = new Panel(), appRamFill = new Panel();
+        private readonly Label appMemory = new Label(), modelMemory = new Label();
+        private FormatterProfile estimatedProfile;
+        private Task<long> modelSizeQuery;
+        private long modelBytes;
+        private DateTime nextModelSizeQuery;
         private readonly ListBox historyList = new ListBox();
         private readonly Label historyCount = new Label();
         private readonly Panel homePage = new Panel(), homeContent = new Panel(), historyPage = new Panel(), reader = new Panel();
@@ -475,6 +599,7 @@ namespace SpeechRestruct
         private readonly Timer pasteDelay = new Timer { Interval = 25 };
         private readonly Timer clipboardDelay = new Timer { Interval = 650 };
         private readonly Timer animation = new Timer { Interval = 35 };
+        private readonly Timer fullscreen = new Timer { Interval = 200 };
         private readonly List<string> phrases = new List<string>();
         private readonly bool smoke;
         private readonly Whisper whisper = new Whisper(Application.StartupPath);
@@ -500,6 +625,7 @@ namespace SpeechRestruct
         private sealed class LiveDictation
         {
             public FormatterProfile Model;
+            public LocalFormatter.ModelSession Editor;
             public string Raw = "", Edited = "", CheckedSnapshot, PendingRaw;
             public bool InsertionStopped;
             public DateTime NextFocusCheck;
@@ -509,6 +635,7 @@ namespace SpeechRestruct
             public void Stop()
             {
                 Cancellation.Cancel();
+                if (Editor != null) Editor.Dispose();
                 if (PendingEdit == null) Cancellation.Dispose();
                 else PendingEdit.ContinueWith(task =>
                 {
@@ -569,6 +696,14 @@ namespace SpeechRestruct
             };
             PlaceFloating();
             floating.Show();
+            arrowWindow.InitializeHidden();
+            bubbleMenu.InitializeHidden();
+            if (!smoke)
+            {
+                floating.UpdateFullscreenVisibility();
+                fullscreen.Tick += delegate { floating.UpdateFullscreenVisibility(); };
+                fullscreen.Start();
+            }
             if (smoke || showSettings) floating.Indicator.PerformClick();
             if (layoutPreview)
             {
@@ -610,8 +745,54 @@ namespace SpeechRestruct
                         backToHome.PerformClick();
                         homePage.PerformLayout();
                         bool compactHome = homePage.VerticalScroll.Visible && quitButton.Right <= homeContent.ClientSize.Width;
+                        bool askPreview;
+                        var hoverAt = DateTime.UtcNow;
+                        var away = new Point(floating.Left, floating.Top - 400);
+                        UpdateBubbleOptions(away, hoverAt);
+                        bool hoverOpened = !arrowWindow.NativeVisible && !bubbleMenu.NativeVisible;
+                        UpdateBubbleOptions(new Point(floating.Left + floating.Width / 2, floating.Top + floating.Height / 2),
+                            hoverAt.AddSeconds(1));
+                        hoverOpened = hoverOpened && arrowWindow.NativeVisible && !bubbleMenu.NativeVisible;
+                        UpdateBubbleOptions(new Point(floating.Right + 3, floating.Top + floating.Height / 2),
+                            hoverAt.AddSeconds(1).AddMilliseconds(100));
+                        hoverOpened = hoverOpened && arrowWindow.NativeVisible && !bubbleMenu.NativeVisible;
+                        var arrowCenter = new Point(arrowWindow.Left + arrowWindow.Width / 2, arrowWindow.Top + arrowWindow.Height / 2);
+                        UpdateBubbleOptions(arrowCenter, hoverAt.AddSeconds(1).AddMilliseconds(150));
+                        hoverOpened = hoverOpened && arrowWindow.NativeVisible && arrowWindow.Region != null &&
+                            arrowWindow.Bounds.Left > floating.Right && bubbleMenu.NativeVisible;
+                        UpdateBubbleOptions(new Point(bubbleMenu.Left + 10, bubbleMenu.Top + 10), hoverAt.AddSeconds(2));
+                        hoverOpened = hoverOpened && bubbleMenu.NativeVisible;
+                        UpdateBubbleOptions(away, hoverAt.AddSeconds(3));
+                        hoverOpened = hoverOpened && !bubbleMenu.NativeVisible && !arrowWindow.NativeVisible;
+                        using (var answer = new AskAnswerWindow(AskLabel))
+                        {
+                            answer.ShowNear(floating.Bounds);
+                            var submit = answer.Controls.OfType<OverlayButton>().Single();
+                            bool submitted = false;
+                            answer.Submit += delegate { submitted = true; };
+                            submit.PerformClick();
+                            bool cleanSubmit = submitted && answer.AcceptButton == submit && submit.CornersBlendWithParent();
+                            answer.SetWaiting("Waiting for the local model…");
+                            cleanSubmit = cleanSubmit && !submit.Enabled && submit.CornersBlendWithParent();
+                            answer.Complete("Example answer", null);
+                            askPreview = hoverOpened && cleanSubmit && bubbleArrow.Parent == arrowWindow && menuSurface.AskText == answer.Text &&
+                                menuSurface.CornersBlendWithBackground() &&
+                                menuSurface.AccessibilityObject.GetChildCount() == 4 &&
+                                menuSurface.AccessibilityObject.GetChild(0).Name == answer.Text &&
+                                quitButton.Region != null && ramTrack.Region != null &&
+                                answer.Controls.OfType<RichTextBox>().Single().Text == "Example answer" &&
+                                !answer.Controls.OfType<Button>().Single().Visible;
+                            answer.Close();
+                        }
                         ExitCode = floating.Visible && settings.Visible && settings.BackColor == Background &&
-                            ramFill.Width > 0 && probe.Available && generationProgress.Visible &&
+                            askPreview &&
+                            ramFill.Width > 0 && appRamFill.Width > 0 && appRamFill.Parent == ramFill &&
+                            appRamFill.Width <= ramFill.Width && appMemory.Text.Contains("of total RAM") &&
+                            MemoryColor(.249) == MemoryColor(.01) && MemoryColor(.25) == MemoryColor(.50) &&
+                            MemoryColor(.249) != MemoryColor(.25) && MemoryColor(.50) != MemoryColor(.501) &&
+                            !OfferSmallerModel(.75, false) && OfferSmallerModel(.751, false) &&
+                            !OfferSmallerModel(.90, true) && ModelMemoryShare(7L * 1024 * 1024 * 1024, 8) > .75 &&
+                            probe.Available && generationProgress.Visible &&
                             generationProgress.Style == ProgressBarStyle.Marquee && moved &&
                             floating.Location == centered && !savedPillLocation.HasValue &&
                             floating.Width == 68 && emptyHistory && opened && expands && shrinks && compactHome &&
@@ -627,6 +808,7 @@ namespace SpeechRestruct
             clipboardDelay.Tick += delegate { RestoreClipboard(); };
             animation.Tick += delegate
             {
+                UpdateBubbleOptions(Cursor.Position, DateTime.UtcNow);
                 if (microphone != null)
                 {
                     try
@@ -634,6 +816,10 @@ namespace SpeechRestruct
                         microphone.Read(true);
                         Volatile.Write(ref microphoneLevel, microphone.Level);
                         if (microphone.Level > peakLevel) peakLevel = microphone.Level;
+                        // A quick tap can be part of the hands-free shortcut. Warm the model once dictation starts.
+                        if (live != null && live.Editor == null && live.Model.BundledRuntime &&
+                            (handsFree || microphone.Length >= 6400))
+                            live.Editor = new LocalFormatter.ModelSession(live.Model);
                         if (microphone.AtLimit) StopRecording(false);
                         else if (liveDraft != null)
                         {
@@ -644,7 +830,7 @@ namespace SpeechRestruct
                                 SetStatus("Listening · transcribing the first part locally…", "●  Listening");
                         }
                     }
-                    catch (InvalidOperationException) { StopRecording(true); SetStatus("Microphone recording stopped.", "Microphone unavailable"); }
+                    catch (InvalidOperationException) { StopRecording(false, captureInterrupted: true); }
                 }
                 floating.Indicator.Sample(recording, Volatile.Read(ref microphoneLevel));
             };
@@ -670,7 +856,7 @@ namespace SpeechRestruct
             settings.StartPosition = FormStartPosition.CenterScreen;
             settings.FormBorderStyle = FormBorderStyle.Sizable;
             settings.MaximizeBox = true;
-            settings.ClientSize = new Size(866, 548);
+            settings.ClientSize = new Size(866, 596);
             settings.MinimumSize = new Size(740, 432) + (settings.Size - settings.ClientSize);
             settings.KeyPreview = true;
             settings.KeyDown += delegate(object sender, KeyEventArgs e)
@@ -684,17 +870,19 @@ namespace SpeechRestruct
             {
                 int enabled = 1;
                 DwmSetWindowAttribute(settings.Handle, 20, ref enabled, sizeof(int));
+                int rounded = 2;
+                DwmSetWindowAttribute(settings.Handle, 33, ref rounded, sizeof(int));
             };
-            var sidebar = new Panel { Bounds = new Rectangle(0, 0, 278, 548), BackColor = SidebarColor,
+            var sidebar = new Panel { Bounds = new Rectangle(0, 0, 278, 596), BackColor = SidebarColor,
                 Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left };
             settings.Controls.Add(sidebar);
-            homePage.Bounds = historyPage.Bounds = new Rectangle(278, 0, 588, 548);
+            homePage.Bounds = historyPage.Bounds = new Rectangle(278, 0, 588, 596);
             homePage.Anchor = historyPage.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             homePage.BackColor = historyPage.BackColor = Background;
             homePage.AutoScroll = true;
-            homePage.AutoScrollMinSize = new Size(0, 548);
+            homePage.AutoScrollMinSize = new Size(0, 596);
             homeContent.Dock = DockStyle.Top;
-            homeContent.Height = 548;
+            homeContent.Height = 596;
             homePage.Controls.Add(homeContent);
             historyPage.Visible = false;
             settings.Controls.Add(homePage);
@@ -704,7 +892,7 @@ namespace SpeechRestruct
             historyCount.Bounds = new Rectangle(20, 62, 238, 23);
             historyCount.ForeColor = Muted;
             sidebar.Controls.Add(historyCount);
-            historyList.Bounds = new Rectangle(12, 96, 254, 392);
+            historyList.Bounds = new Rectangle(12, 96, 254, 440);
             historyList.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
             historyList.IntegralHeight = false;
             historyList.BorderStyle = BorderStyle.None;
@@ -726,7 +914,7 @@ namespace SpeechRestruct
                 if (e.KeyCode == Keys.Enter) { OpenHistoryEntry(); e.SuppressKeyPress = true; }
             };
             sidebar.Controls.Add(historyList);
-            var clear = NewButton("Clear history", 20, 502, 119, 28);
+            var clear = NewButton("Clear history", 20, 550, 119, 28);
             clear.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             clear.Click += delegate { ClearHistory(); };
             sidebar.Controls.Add(clear);
@@ -734,6 +922,9 @@ namespace SpeechRestruct
             homeContent.Controls.Add(NewLabel("SpeechRestruct", 28, 25, 435, 45, 23, Foreground));
             homeContent.Controls.Add(NewLabel("Hold Ctrl + Win to dictate", 30, 72, 524, 25, 12, Foreground));
             homeContent.Controls.Add(NewLabel("Double-tap for hands-free   ·   Esc to cancel", 30, 100, 524, 24, 10, Muted));
+            var headerRule = new Panel { Bounds = new Rectangle(30, 134, 528, 1), BackColor = Surface,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            homeContent.Controls.Add(headerRule);
             homeContent.Controls.Add(NewLabel("Dictation mode", 30, 147, 525, 25, 11, Foreground));
 
             var labels = new[] { "Clean up", "Restruct-Sure (recommended)" };
@@ -749,7 +940,10 @@ namespace SpeechRestruct
                     Bounds = new Rectangle(i * 268, 0, 260, 38), FlatStyle = FlatStyle.Flat, BackColor = Surface
                 };
                 mode.FlatAppearance.BorderSize = 0;
-                mode.FlatAppearance.CheckedBackColor = Color.FromArgb(53, 76, 108);
+                mode.FlatAppearance.CheckedBackColor = Color.FromArgb(55, 78, 109);
+                mode.FlatAppearance.MouseOverBackColor = Color.FromArgb(49, 60, 77);
+                mode.UseVisualStyleBackColor = false;
+                RoundCorners(mode, 11);
                 mode.CheckedChanged += delegate { if (mode.Checked) { selectedMode = modeId; SavePreferences(); } };
                 modes[i] = mode;
                 modeGroup.Controls.Add(mode);
@@ -784,15 +978,24 @@ namespace SpeechRestruct
             memory.Bounds = new Rectangle(30, 356, 528, 25);
             memory.ForeColor = Muted;
             homeContent.Controls.Add(memory);
-            ramTrack.Bounds = new Rectangle(30, 384, 528, 5);
+            appMemory.Bounds = new Rectangle(30, 380, 528, 24);
+            appMemory.ForeColor = Muted;
+            homeContent.Controls.Add(appMemory);
+            ramTrack.Bounds = new Rectangle(30, 408, 528, 7);
             ramTrack.BackColor = Surface;
             ramTrack.Controls.Add(ramFill);
+            ramFill.Controls.Add(appRamFill);
+            RoundCorners(ramTrack, 4);
             ramTrack.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            ramTrack.Resize += delegate { UpdateMemory(); };
             homeContent.Controls.Add(ramTrack);
-            status.Bounds = new Rectangle(30, 402, 528, 27);
+            modelMemory.Bounds = new Rectangle(30, 420, 528, 41);
+            modelMemory.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            homeContent.Controls.Add(modelMemory);
+            status.Bounds = new Rectangle(30, 461, 528, 27);
             status.Text = "Ready";
             homeContent.Controls.Add(status);
-            generationProgress.Bounds = new Rectangle(30, 431, 528, 5);
+            generationProgress.Bounds = new Rectangle(30, 490, 528, 5);
             generationProgress.Style = ProgressBarStyle.Marquee;
             generationProgress.AccessibleName = "Local transcription and editing progress";
             generationProgress.MarqueeAnimationSpeed = 30;
@@ -800,16 +1003,17 @@ namespace SpeechRestruct
             generationProgress.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             homeContent.Controls.Add(generationProgress);
 
-            var privacy = new Panel { Bounds = new Rectangle(30, 451, 528, 42), BackColor = Color.FromArgb(30, 47, 42),
+            var privacy = new Panel { Bounds = new Rectangle(30, 503, 528, 42), BackColor = Color.FromArgb(30, 47, 42),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            RoundCorners(privacy, 11);
             privacy.Controls.Add(new PrivacyMark { Bounds = new Rectangle(11, 9, 24, 24) });
             privacy.Controls.Add(NewLabel("Your voice stays on this computer.", 45, 12, 462, 24, 10, Color.FromArgb(197, 231, 215)));
             homeContent.Controls.Add(privacy);
-            var setup = NewButton("Local AI", 30, 506, 135, 28);
+            var setup = NewButton("Local AI", 30, 556, 135, 28);
             setup.Click += delegate { OpenFormatterSettings(); };
-            var editDictionary = NewButton("Dictionary", 173, 506, 104, 28);
+            var editDictionary = NewButton("Dictionary", 173, 556, 104, 28);
             editDictionary.Click += delegate { OpenInputSettings(false); };
-            var chooseMicrophone = NewButton("Microphone", 285, 506, 103, 28);
+            var chooseMicrophone = NewButton("Microphone", 285, 556, 103, 28);
             chooseMicrophone.Click += delegate { OpenInputSettings(true); };
             quitButton = NewButton("Quit", 485, 33, 73, 28);
             quitButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -835,6 +1039,7 @@ namespace SpeechRestruct
             reader.Bounds = new Rectangle(30, 173, 528, 301);
             reader.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             reader.BackColor = Surface;
+            RoundCorners(reader, 13);
             reader.AutoScroll = true;
             readerText.Location = new Point(18, 16);
             readerText.MaximumSize = new Size(476, 0);
@@ -877,8 +1082,12 @@ namespace SpeechRestruct
             using (var background = new SolidBrush(SidebarColor))
                 e.Graphics.FillRectangle(background, e.Bounds);
             var card = new Rectangle(e.Bounds.X + 2, e.Bounds.Y + 2, e.Bounds.Width - 5, e.Bounds.Height - 5);
-            using (var fill = new SolidBrush(selected ? Color.FromArgb(51, 65, 86) : Surface))
-                e.Graphics.FillRectangle(fill, card);
+            var smoothing = e.Graphics.SmoothingMode;
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var outline = RoundedPath(card, 10))
+            using (var fill = new SolidBrush(selected ? Color.FromArgb(51, 70, 96) : Surface))
+                e.Graphics.FillPath(fill, outline);
+            e.Graphics.SmoothingMode = smoothing;
             var description = new Rectangle(card.X + 10, card.Y + 6, card.Width - 82, 19);
             var date = new Rectangle(card.Right - 72, card.Y + 6, 63, 19);
             var excerpt = new Rectangle(card.X + 10, card.Y + 29, card.Width - 20, 20);
@@ -953,6 +1162,7 @@ namespace SpeechRestruct
                 if (selected != null)
                 {
                     formatterProfile = selected;
+                    UpdateMemory();
                     SetStatus("Local model preference saved.", "Ready");
                 }
             }
@@ -1002,9 +1212,38 @@ namespace SpeechRestruct
         private static Button NewButton(string label, int x, int y, int width, int height)
         {
             var button = new Button { Text = label, Bounds = new Rectangle(x, y, width, height), FlatStyle = FlatStyle.Flat,
-                BackColor = Surface, ForeColor = Foreground, Cursor = Cursors.Hand };
+                BackColor = Surface, ForeColor = Foreground, Cursor = Cursors.Hand, UseVisualStyleBackColor = false };
             button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(48, 61, 78);
+            button.FlatAppearance.MouseDownBackColor = Color.FromArgb(57, 77, 105);
+            RoundCorners(button, 9);
             return button;
+        }
+
+        private static GraphicsPath RoundedPath(Rectangle bounds, int radius)
+        {
+            int diameter = Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height));
+            var path = new GraphicsPath();
+            path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+            path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+        private static void RoundCorners(Control control, int radius)
+        {
+            Action update = delegate
+            {
+                var area = control.ClientRectangle;
+                if (area.Width <= 0 || area.Height <= 0) return;
+                var previous = control.Region;
+                using (var path = RoundedPath(area, radius)) control.Region = new Region(path);
+                if (previous != null) previous.Dispose();
+            };
+            control.SizeChanged += delegate { update(); };
+            update();
         }
 
         private void BuildFloating()
@@ -1018,7 +1257,7 @@ namespace SpeechRestruct
             floating.Indicator.Dock = DockStyle.Fill;
             floating.Indicator.AccessibleName = "SpeechRestruct options";
             floating.Indicator.Cursor = Cursors.Hand;
-            floating.Indicator.Click += delegate { ShowSettings(); };
+            floating.Indicator.Click += delegate { bubbleMenu.SetOverlayVisible(false); ShowSettings(); };
             floating.Indicator.MouseDown += delegate(object sender, MouseEventArgs e)
             {
                 if (e.Button != MouseButtons.Left) return;
@@ -1043,6 +1282,7 @@ namespace SpeechRestruct
             };
             floating.Indicator.MouseUp += delegate(object sender, MouseEventArgs e)
             {
+                if (e.Button == MouseButtons.Right) { OpenBubbleMenu(); return; }
                 if (e.Button != MouseButtons.Left) return;
                 pillMouseDown = false;
                 if (pillDragging)
@@ -1054,7 +1294,118 @@ namespace SpeechRestruct
                 floating.Indicator.BeginInvoke(new Action(delegate { floating.Indicator.SuppressClick = false; }));
             };
             floating.Controls.Add(floating.Indicator);
+            bubbleArrow.AccessibleName = "Open bubble menu";
+            arrowWindow.ClientSize = new Size(28, 28);
+            arrowWindow.BackColor = Surface;
+            RoundCorners(arrowWindow, 14);
+            bubbleArrow.Dock = DockStyle.Fill;
+            bubbleArrow.BackColor = Surface;
+            bubbleArrow.ForeColor = Foreground;
+            bubbleArrow.Click += delegate { OpenBubbleMenu(); };
+            arrowWindow.Controls.Add(bubbleArrow);
+            bubbleMenu.ClientSize = new Size(306, 158);
+            bubbleMenu.BackColor = Color.FromArgb(28, 33, 42);
+            bubbleMenu.ForeColor = Foreground;
+            RoundCorners(bubbleMenu, 15);
+            menuSurface.Dock = DockStyle.Fill;
+            menuSurface.BackColor = bubbleMenu.BackColor;
+            menuSurface.ForeColor = Foreground;
+            AddBubbleOption(AskLabel, StartAskAi);
+            AddBubbleOption("Microphone", delegate { ShowSettings(); OpenInputSettings(true); });
+            AddBubbleOption("Dictionary", delegate { ShowSettings(); OpenInputSettings(false); });
+            AddBubbleOption("Open SpeechRestruct", ShowSettings);
+            bubbleMenu.Controls.Add(menuSurface);
             floating.Hint.SetToolTip(floating.Indicator, "SpeechRestruct  ·  Hold Ctrl + Win");
+        }
+
+        private void AddBubbleOption(string label, Action action)
+        {
+            menuSurface.AddItem(label, delegate
+            {
+                keepBubbleMenuUntil = DateTime.MinValue;
+                bubbleMenu.SetOverlayVisible(false);
+                action();
+            });
+        }
+
+        private string AskLabel { get { return "Ask AI (" + formatterProfile.DisplayName + ")"; } }
+
+        private void UpdateBubbleOptions(Point pointer, DateTime now)
+        {
+            bool idle = !recording && !completing && !pillMouseDown && !inputDialogOpen && floating.IsIndicatorVisible;
+            if (!idle)
+            {
+                arrowWindow.SetOverlayVisible(false);
+                bubbleMenu.SetOverlayVisible(false);
+                keepBubbleMenuUntil = DateTime.MinValue;
+                keepArrowUntil = DateTime.MinValue;
+                return;
+            }
+            var work = Screen.FromRectangle(floating.Bounds).WorkingArea;
+            int x = floating.Right + 7;
+            if (x + arrowWindow.Width > work.Right) x = floating.Left - arrowWindow.Width - 7;
+            var location = FloatingControl.Clamp(new Point(x, floating.Top + (floating.Height - arrowWindow.Height) / 2),
+                arrowWindow.Size, work);
+            if (arrowWindow.Location != location)
+            {
+                arrowWindow.Location = location;
+                bubbleMenu.SetOverlayVisible(false);
+            }
+            bool overArrow = arrowWindow.NativeVisible && arrowWindow.Bounds.Contains(pointer);
+            bool overMenu = bubbleMenu.NativeVisible && bubbleMenu.Bounds.Contains(pointer);
+            if (floating.Bounds.Contains(pointer) || overArrow || overMenu)
+                keepArrowUntil = now.AddMilliseconds(280);
+            arrowWindow.SetOverlayVisible(now < keepArrowUntil);
+            if (!arrowWindow.NativeVisible)
+            {
+                bubbleMenu.SetOverlayVisible(false);
+                return;
+            }
+            if (overArrow)
+            {
+                if (!bubbleMenu.NativeVisible) OpenBubbleMenu();
+                keepBubbleMenuUntil = now.AddMilliseconds(280);
+            }
+            else if (overMenu)
+                keepBubbleMenuUntil = now.AddMilliseconds(280);
+            else if (now >= keepBubbleMenuUntil) bubbleMenu.SetOverlayVisible(false);
+        }
+
+        private void OpenBubbleMenu()
+        {
+            if (recording || completing || inputDialogOpen || !floating.IsIndicatorVisible) return;
+            menuSurface.AskText = AskLabel;
+            var work = Screen.FromRectangle(arrowWindow.Bounds).WorkingArea;
+            int above = arrowWindow.Top - bubbleMenu.Height - 8;
+            int top = above >= work.Top ? above : arrowWindow.Bottom + 8;
+            bubbleMenu.Location = FloatingControl.Clamp(new Point(arrowWindow.Right - bubbleMenu.Width, top), bubbleMenu.Size, work);
+            keepBubbleMenuUntil = DateTime.UtcNow.AddMilliseconds(280);
+            keepArrowUntil = keepBubbleMenuUntil;
+            arrowWindow.SetOverlayVisible(true);
+            bubbleMenu.SetOverlayVisible(true);
+        }
+
+        private void StartAskAi()
+        {
+            if (smoke || recording || completing || inputDialogOpen) return;
+            if (askWindow != null) askWindow.Close();
+            askWindow = new AskAnswerWindow(AskLabel);
+            askWindow.Submit += delegate { if (asking && recording) StopRecording(false); };
+            askWindow.FormClosed += delegate
+            {
+                askWindow = null;
+                if (!quitting && asking) StopRecording(true);
+            };
+            asking = handsFree = true;
+            lastTap = DateTime.MinValue;
+            pendingHandsFree = false;
+            askWindow.ShowNear(floating.Bounds);
+            StartRecording(null);
+            if (!recording)
+            {
+                asking = handsFree = false;
+                askWindow.Complete("", status.Text);
+            }
         }
 
         private void PlaceFloating()
@@ -1159,13 +1510,67 @@ namespace SpeechRestruct
         {
             var ram = PhysicalMemory.Read();
             if (ram.Total == 0) { memory.Text = "Windows memory reading unavailable"; return; }
-            memory.Text = string.Format("Memory   {0:0.0} GB available of {1:0.0} GB{2}",
-                ram.Available, ram.Total, ram.Available < 1.0 ? "  ·  Low memory" : "");
-            ramFill.Width = Math.Max(1, (int)(ramTrack.Width * (1 - ram.Available / ram.Total)));
+            double appBytes = SpeechRestructMemory.WorkingSetBytes();
+            double appShare = appBytes / (ram.Total * PhysicalMemory.BytesPerGiB);
+            double systemShare = Math.Max(appShare, 1 - ram.Available / ram.Total);
+            memory.Text = string.Format("System RAM   {0:0.0} GB available of {1:0.0} GB", ram.Available, ram.Total);
+            appMemory.Text = string.Format("SpeechRestruct   {0:0} MB  ·  {1:0.0%} of total RAM", appBytes / 1048576.0, appShare);
+            ramFill.Width = MeterWidth(ramTrack.Width, systemShare);
             ramFill.Height = ramTrack.Height;
-            ramFill.BackColor = ram.Available < 1 ? Color.LightCoral : ram.Available < 2 ? Color.Khaki : Accent;
+            ramFill.BackColor = Accent;
+            appRamFill.Size = new Size(Math.Min(ramFill.Width, MeterWidth(ramTrack.Width, appShare)), ramTrack.Height);
+            appRamFill.BackColor = MemoryColor(appShare);
+            appMemory.ForeColor = appRamFill.BackColor;
+            UpdateModelMemory(ram.Total);
         }
 
+        private static int MeterWidth(int width, double share)
+        {
+            return share <= 0 || width <= 0 ? 0 : Math.Min(width, Math.Max(1, (int)(width * Math.Min(1, share))));
+        }
+
+        private static Color MemoryColor(double share)
+        {
+            if (share > .50) return Color.FromArgb(247, 113, 121);
+            return share >= .25 ? Color.FromArgb(255, 177, 94) : Color.FromArgb(105, 218, 156);
+        }
+
+        private static double ModelMemoryShare(long weights, double totalGiB)
+        {
+            return weights > 0 && totalGiB > 0 ? (weights / PhysicalMemory.BytesPerGiB * 1.15 + .5) / totalGiB : 0;
+        }
+
+        private static bool OfferSmallerModel(double share, bool recommended) { return share > .75 && !recommended; }
+
+        private void UpdateModelMemory(double totalGiB)
+        {
+            if (estimatedProfile != formatterProfile)
+            {
+                estimatedProfile = formatterProfile;
+                modelBytes = 0;
+                modelSizeQuery = null;
+                nextModelSizeQuery = DateTime.MinValue;
+            }
+            if (modelSizeQuery != null && modelSizeQuery.IsCompleted)
+            {
+                modelBytes = modelSizeQuery.GetAwaiter().GetResult();
+                modelSizeQuery = null;
+            }
+            if (settings.Visible && modelSizeQuery == null && DateTime.UtcNow >= nextModelSizeQuery)
+            {
+                nextModelSizeQuery = DateTime.UtcNow.AddSeconds(15);
+                var profile = estimatedProfile;
+                if (profile.BundledRuntime) modelBytes = profile.LocalWeightBytes();
+                else if (profile.Provider == 1) modelSizeQuery = Task.Run(() => LocalFormatter.OllamaWeightBytes(profile));
+            }
+            double share = ModelMemoryShare(modelBytes, totalGiB);
+            bool recommend = OfferSmallerModel(share, estimatedProfile.Provider == 0);
+            modelMemory.ForeColor = recommend ? MemoryColor(1) : Muted;
+            modelMemory.Text = recommend
+                ? string.Format("Estimated model RAM: {0:0%} of total. Switch to the recommended Qwen model in Local AI.", share)
+                : share > 0 ? string.Format("Estimated model RAM: {0:0%} of total", share)
+                : estimatedProfile.BundledRuntime ? "" : "Model RAM estimate unavailable from the local server.";
+        }
         private SpeechRecognitionEngine GetEngine()
         {
             if (engine != null) return engine;
@@ -1257,7 +1662,7 @@ namespace SpeechRestruct
                     if (input == null)
                         throw new InvalidOperationException("Selected microphone is disconnected. Choose an input in Microphone.");
                     microphone = new Microphone(input.Index);
-                    liveDraft = new DraftTranscription(whisper, sessionDictionary.Prompt);
+                    liveDraft = new DraftTranscription(whisper, asking ? null : sessionDictionary.Prompt);
                     sessionMode = selectedMode;
                     peakLevel = 0;
                     Volatile.Write(ref microphoneLevel, 0);
@@ -1274,6 +1679,8 @@ namespace SpeechRestruct
                     if (liveDraft != null) liveDraft.Dispose();
                     microphone = null;
                     liveDraft = null;
+                    if (live != null) live.Stop();
+                    live = null;
                     handsFree = false;
                     SetStatus(e.Message, "Microphone unavailable");
                 }
@@ -1369,13 +1776,14 @@ namespace SpeechRestruct
             live.PendingRaw = chunk;
             string preceding = live.Edited;
             var model = live.Model;
+            var editor = live.Editor;
             var token = live.Cancellation.Token;
             int mode = sessionMode;
             SetStatus("Listening · formatting locally…", "●  Listening");
-            live.PendingEdit = Task.Run(() => LocalFormatter.FormatLong(chunk, mode, token, model, preceding), token);
+            live.PendingEdit = Task.Run(() => LocalFormatter.FormatLong(chunk, mode, token, model, preceding, editor), token);
         }
 
-        private void StopRecording(bool discard)
+        private void StopRecording(bool discard, bool captureInterrupted = false)
         {
             if (completing)
             {
@@ -1392,6 +1800,7 @@ namespace SpeechRestruct
             recording = false;
             handsFree = false;
             SetStatus(discard ? "Dictation cancelled." : "Finishing dictation…", discard ? "Ready" : "Finishing…");
+            if (asking && !discard && askWindow != null) askWindow.SetWaiting("Transcribing your question…");
             if (microphone != null)
             {
                 byte[] pcm = null;
@@ -1399,11 +1808,15 @@ namespace SpeechRestruct
                 {
                     if (!discard)
                     {
-                        pcm = microphone.Finish();
+                        pcm = captureInterrupted ? microphone.BufferedAudio() : microphone.Finish();
                         if (Math.Max(peakLevel, microphone.Level) < 2) pcm = new byte[0];
                     }
                 }
-                catch (InvalidOperationException) { discard = true; }
+                catch (InvalidOperationException)
+                {
+                    captureInterrupted = true;
+                    pcm = microphone.BufferedAudio();
+                }
                 finally { microphone.Dispose(); microphone = null; }
                 var draft = liveDraft;
                 liveDraft = null;
@@ -1416,7 +1829,7 @@ namespace SpeechRestruct
                     FinishPipeline("", null, true);
                     return;
                 }
-                BeginPipeline(pcm, null, draft, stream);
+                BeginPipeline(pcm, null, draft, stream, captureInterrupted);
                 return;
             }
             if (discard) engine.RecognizeAsyncCancel();
@@ -1453,7 +1866,8 @@ namespace SpeechRestruct
             }));
         }
 
-        private void BeginPipeline(byte[] pcm, string rawText, DraftTranscription draft = null, LiveDictation stream = null)
+        private void BeginPipeline(byte[] pcm, string rawText, DraftTranscription draft = null, LiveDictation stream = null,
+            bool captureInterrupted = false)
         {
             completing = true;
             var cancellation = new CancellationTokenSource();
@@ -1461,47 +1875,68 @@ namespace SpeechRestruct
             int mode = sessionMode;
             var vocabulary = sessionDictionary;
             var localModel = stream == null ? formatterProfile : stream.Model;
+            bool ask = asking;
             bool destinationLost = stream != null && (destination == null || !destination.CanInsert());
             SetStatus(pcm == null ? "Formatting transcript…" : "Transcribing locally…", "Processing…");
             inferenceTask = Task.Run(delegate
             {
-                string raw = rawText ?? "", result = stream == null ? "" : stream.Edited, notice = null;
+                string raw = rawText ?? "", result = stream == null ? "" : stream.Edited;
+                string notice = captureInterrupted ? "Microphone stopped. Any captured speech is in History." : null;
                 string toInsert = "";
                 try
                 {
                     if (pcm != null && pcm.Length > 0)
-                        raw = draft == null ? whisper.Transcribe(pcm, cancellation.Token, vocabulary.Prompt) : draft.Finish(pcm, cancellation.Token);
-                    raw = LocalFormatter.ApplySpokenRevisions(vocabulary.Apply(raw));
-                    var remaining = raw;
-                    bool aligned = stream == null || LocalFormatter.TryUnsentText(raw, stream.Raw, out remaining);
-                    if (!string.IsNullOrWhiteSpace(raw))
+                        raw = whisper.TranscribeWithRetry(pcm, cancellation.Token, ask ? null : vocabulary.Prompt, draft);
+                    if (ask)
                     {
-                        if (!quitting) floating.BeginInvoke(new Action(delegate { SetStatus("Restructuring with the local model…", "Processing…"); }));
-                        if (aligned)
-                        {
-                            string waiting = "";
-                            string afterWaiting;
-                            if (stream != null && stream.PendingEdit != null &&
-                                LocalFormatter.TryUnsentText(remaining, stream.PendingRaw, out afterWaiting))
-                            {
-                                if (stream.PendingEdit.Status == TaskStatus.RanToCompletion)
-                                {
-                                    waiting = stream.PendingEdit.Result;
-                                    if (waiting.Length != 0) remaining = afterWaiting;
-                                }
-                            }
-                            if (stream != null) stream.Cancellation.Cancel();
-                            string context = result + LocalFormatter.FollowingText(result, waiting);
-                            string tail = remaining.Length == 0 ? "" :
-                                LocalFormatter.FormatLong(remaining, mode, cancellation.Token, localModel, context);
-                            string addition = LocalFormatter.FollowingText(result, waiting) + LocalFormatter.FollowingText(context, tail);
-                            result += addition;
-                            if (!destinationLost && (stream == null || !stream.InsertionStopped)) toInsert = addition;
-                        }
+                        if (captureInterrupted) notice = "The microphone stopped. Please try asking again.";
+                        else if (string.IsNullOrWhiteSpace(raw)) notice = "No question heard. Close this window and try again.";
                         else
                         {
-                            result = LocalFormatter.FormatLong(raw, mode, cancellation.Token, localModel);
-                            notice = "Earlier text changed. The full edited version is in history.";
+                            if (!quitting) floating.BeginInvoke(new Action(delegate
+                            {
+                                if (askWindow != null) askWindow.SetWaiting("Waiting for the local model…");
+                                SetStatus("Waiting for the local model…", "Processing…");
+                            }));
+                            result = LocalFormatter.Ask(raw.Trim(), localModel, cancellation.Token, stream == null ? null : stream.Editor);
+                        }
+                    }
+                    else
+                    {
+                        raw = LocalFormatter.ApplySpokenRevisions(vocabulary.Apply(raw));
+                        var remaining = raw;
+                        bool aligned = stream == null || LocalFormatter.TryUnsentText(raw, stream.Raw, out remaining);
+                        if (!string.IsNullOrWhiteSpace(raw))
+                        {
+                            if (!quitting) floating.BeginInvoke(new Action(delegate { SetStatus("Restructuring with the local model…", "Processing…"); }));
+                            if (aligned)
+                            {
+                                string waiting = "";
+                                string afterWaiting;
+                                if (stream != null && stream.PendingEdit != null &&
+                                    LocalFormatter.TryUnsentText(remaining, stream.PendingRaw, out afterWaiting))
+                                {
+                                    if (stream.PendingEdit.Status == TaskStatus.RanToCompletion)
+                                    {
+                                        waiting = stream.PendingEdit.Result;
+                                        if (waiting.Length != 0) remaining = afterWaiting;
+                                    }
+                                }
+                                StopLiveEdit(stream);
+                                string context = result + LocalFormatter.FollowingText(result, waiting);
+                                string tail = remaining.Length == 0 ? "" :
+                                    LocalFormatter.FormatLong(remaining, mode, cancellation.Token, localModel, context,
+                                        stream == null ? null : stream.Editor);
+                                string addition = LocalFormatter.FollowingText(result, waiting) + LocalFormatter.FollowingText(context, tail);
+                                result += addition;
+                                if (!captureInterrupted && !destinationLost && (stream == null || !stream.InsertionStopped)) toInsert = addition;
+                            }
+                            else
+                            {
+                                StopLiveEdit(stream);
+                                result = LocalFormatter.FormatLong(raw, mode, cancellation.Token, localModel, session: stream.Editor);
+                                notice = "Earlier text changed. The full edited version is in history.";
+                            }
                         }
                     }
                 }
@@ -1517,6 +1952,8 @@ namespace SpeechRestruct
                     if (draft != null) draft.Dispose();
                     if (stream != null) stream.Stop();
                 }
+                if (!ask && captureInterrupted && string.IsNullOrWhiteSpace(result))
+                    notice = "Microphone stopped before speech could be recovered.";
                 if (!quitting) floating.BeginInvoke(new Action(delegate
                 {
                     bool discard = cancellation.IsCancellationRequested;
@@ -1528,10 +1965,31 @@ namespace SpeechRestruct
             });
         }
 
+        private static void StopLiveEdit(LiveDictation stream)
+        {
+            if (stream == null) return;
+            stream.Cancellation.Cancel();
+            if (stream.PendingEdit == null) return;
+            try { stream.PendingEdit.Wait(); }
+            catch (AggregateException) { }
+        }
+
         private void FinishPipeline(string text, string notice, bool discard, string toInsert = "")
         {
             recording = completing = handsFree = false;
             keyboard.CanCancel = false;
+            if (asking)
+            {
+                asking = false;
+                if (askWindow != null)
+                {
+                    if (discard) askWindow.Close();
+                    else askWindow.Complete(text, notice);
+                }
+                SetStatus("Ready", "Ready");
+                UpdateMemory();
+                return;
+            }
             if (discard) SetStatus("Ready", "Ready");
             else if (string.IsNullOrWhiteSpace(text)) SetStatus(notice ?? "No speech recognized.", "Ready");
             else
@@ -1638,6 +2096,7 @@ namespace SpeechRestruct
             refresh.Stop();
             pasteDelay.Stop();
             animation.Stop();
+            fullscreen.Stop();
             RestoreClipboard();
             if (keyboard != null) keyboard.Dispose();
             if (microphone != null) microphone.Dispose();
@@ -1662,10 +2121,14 @@ namespace SpeechRestruct
             }
             if ((recording || completing) && engine != null) engine.RecognizeAsyncCancel();
             ReleaseEngine();
+            if (askWindow != null) askWindow.Close();
+            bubbleMenu.Close();
+            arrowWindow.Close();
             settings.Close();
             floating.Close();
             refresh.Dispose();
             pasteDelay.Dispose();
+            fullscreen.Dispose();
             clipboardDelay.Dispose();
             animation.Dispose();
             base.ExitThreadCore();
@@ -1673,6 +2136,296 @@ namespace SpeechRestruct
 
         [DllImport("user32.dll")] private static extern uint GetClipboardSequenceNumber();
         [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+
+        private sealed class BubbleMenuSurface : Control
+        {
+            private sealed class MenuItem
+            {
+                public string Label;
+                public Action Select;
+            }
+
+            private readonly List<MenuItem> items = new List<MenuItem>();
+            private int hovered = -1, pressed = -1;
+
+            public BubbleMenuSurface()
+            {
+                Font = new Font("Segoe UI", 10);
+                AccessibleName = "SpeechRestruct quick options";
+                AccessibleRole = AccessibleRole.MenuPopup;
+                Cursor = Cursors.Hand;
+                SetStyle(ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer |
+                    ControlStyles.AllPaintingInWmPaint | ControlStyles.ResizeRedraw, true);
+            }
+
+            public string AskText
+            {
+                get { return items[0].Label; }
+                set { items[0].Label = value; Invalidate(); }
+            }
+
+            public void AddItem(string label, Action select) { items.Add(new MenuItem { Label = label, Select = select }); }
+
+            private Rectangle RowBounds(int index) { return new Rectangle(8, 8 + 36 * index, ClientSize.Width - 16, 32); }
+
+            protected override AccessibleObject CreateAccessibilityInstance() { return new MenuAccessibility(this); }
+
+            private sealed class MenuAccessibility : ControlAccessibleObject
+            {
+                private readonly BubbleMenuSurface menu;
+
+                public MenuAccessibility(BubbleMenuSurface menu) : base(menu) { this.menu = menu; }
+
+                public override int GetChildCount() { return menu.items.Count; }
+
+                public override AccessibleObject GetChild(int index)
+                {
+                    return index >= 0 && index < menu.items.Count ? new ItemAccessibility(menu, index) : null;
+                }
+            }
+
+            private sealed class ItemAccessibility : AccessibleObject
+            {
+                private readonly BubbleMenuSurface menu;
+                private readonly int index;
+
+                public ItemAccessibility(BubbleMenuSurface menu, int index) { this.menu = menu; this.index = index; }
+                public override string Name { get { return menu.items[index].Label; } }
+                public override AccessibleRole Role { get { return AccessibleRole.MenuItem; } }
+                public override AccessibleObject Parent { get { return menu.AccessibilityObject; } }
+                public override Rectangle Bounds { get { return menu.RectangleToScreen(menu.RowBounds(index)); } }
+                public override string DefaultAction { get { return "Open"; } }
+                public override void DoDefaultAction() { menu.items[index].Select(); }
+            }
+
+            private int RowAt(Point point)
+            {
+                for (int i = 0; i < items.Count; i++)
+                    if (RowBounds(i).Contains(point)) return i;
+                return -1;
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                e.Graphics.Clear(BackColor);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                if (ClientSize.Width <= 16) return;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    var row = RowBounds(i);
+                    var tone = i == hovered && i == pressed ? Color.FromArgb(64, 85, 114) :
+                        i == hovered ? Color.FromArgb(48, 63, 85) :
+                        i == 0 ? Color.FromArgb(55, 78, 109) : Surface;
+                    using (var shape = RoundedPath(row, 9))
+                    using (var brush = new SolidBrush(tone)) e.Graphics.FillPath(brush, shape);
+                    row.Inflate(-10, 0);
+                    TextRenderer.DrawText(e.Graphics, items[i].Label, Font, row, ForeColor,
+                        TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                }
+            }
+
+            public bool CornersBlendWithBackground()
+            {
+                using (var image = new Bitmap(Width, Height))
+                {
+                    DrawToBitmap(image, ClientRectangle);
+                    for (int i = 0; i < items.Count; i++)
+                    {
+                        var row = RowBounds(i);
+                        if (image.GetPixel(row.Left, row.Top).ToArgb() != BackColor.ToArgb() ||
+                            image.GetPixel(row.Right - 1, row.Top).ToArgb() != BackColor.ToArgb() ||
+                            image.GetPixel(row.Left, row.Bottom - 1).ToArgb() != BackColor.ToArgb() ||
+                            image.GetPixel(row.Right - 1, row.Bottom - 1).ToArgb() != BackColor.ToArgb() ||
+                            image.GetPixel(row.Right - 9, row.Top + row.Height / 2).ToArgb() == BackColor.ToArgb())
+                            return false;
+                    }
+                }
+                return true;
+            }
+
+            protected override void OnMouseMove(MouseEventArgs e)
+            {
+                base.OnMouseMove(e);
+                int row = RowAt(e.Location);
+                if (hovered == row) return;
+                hovered = row;
+                Invalidate();
+            }
+
+            protected override void OnMouseLeave(EventArgs e)
+            {
+                base.OnMouseLeave(e);
+                hovered = -1;
+                Invalidate();
+            }
+
+            protected override void OnMouseDown(MouseEventArgs e)
+            {
+                base.OnMouseDown(e);
+                if (e.Button != MouseButtons.Left) return;
+                pressed = hovered = RowAt(e.Location);
+                Capture = pressed >= 0;
+                Invalidate();
+            }
+
+            protected override void OnMouseUp(MouseEventArgs e)
+            {
+                base.OnMouseUp(e);
+                if (e.Button != MouseButtons.Left) return;
+                int row = RowAt(e.Location);
+                bool selected = row >= 0 && row == pressed;
+                pressed = -1;
+                Capture = false;
+                Invalidate();
+                if (selected) items[row].Select();
+            }
+        }
+
+        private sealed class OverlayButton : Button
+        {
+            private readonly bool chevron;
+            private bool hovered, pressed;
+
+            public OverlayButton(bool chevron)
+            {
+                this.chevron = chevron;
+                Cursor = Cursors.Hand;
+                FlatStyle = FlatStyle.Flat;
+                FlatAppearance.BorderSize = 0;
+                UseVisualStyleBackColor = false;
+                SetStyle(ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer |
+                    ControlStyles.AllPaintingInWmPaint, true);
+            }
+
+            protected override void OnPaintBackground(PaintEventArgs e)
+            {
+                e.Graphics.Clear(Parent == null ? BackColor : Parent.BackColor);
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                if (ClientSize.Width <= 1 || ClientSize.Height <= 1) return;
+                e.Graphics.Clear(Parent == null ? BackColor : Parent.BackColor);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                var tone = !Enabled ? BackColor : pressed ? Color.FromArgb(64, 85, 114) :
+                    hovered || Focused ? Color.FromArgb(48, 63, 85) : BackColor;
+                using (var brush = new SolidBrush(tone))
+                {
+                    if (chevron) e.Graphics.FillEllipse(brush, ClientRectangle);
+                    else using (var shape = RoundedPath(ClientRectangle, 9)) e.Graphics.FillPath(brush, shape);
+                }
+                if (!chevron)
+                {
+                    TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, Enabled ? ForeColor : Muted,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                        TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                    return;
+                }
+                float x = ClientSize.Width / 2f, y = ClientSize.Height / 2f;
+                using (var pen = new Pen(ForeColor, 1.8f))
+                {
+                    pen.StartCap = pen.EndCap = LineCap.Round;
+                    e.Graphics.DrawLines(pen, new[] { new PointF(x - 4, y + 2), new PointF(x, y - 2),
+                        new PointF(x + 4, y + 2) });
+                }
+            }
+
+            public bool CornersBlendWithParent()
+            {
+                using (var image = new Bitmap(Width, Height))
+                {
+                    DrawToBitmap(image, ClientRectangle);
+                    int backdrop = Parent.BackColor.ToArgb();
+                    return image.GetPixel(0, 0).ToArgb() == backdrop &&
+                        image.GetPixel(Width - 1, 0).ToArgb() == backdrop &&
+                        image.GetPixel(0, Height - 1).ToArgb() == backdrop &&
+                        image.GetPixel(Width - 1, Height - 1).ToArgb() == backdrop &&
+                        image.GetPixel(12, Height / 2).ToArgb() != backdrop;
+                }
+            }
+
+            protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hovered = true; Invalidate(); }
+            protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hovered = pressed = false; Invalidate(); }
+            protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); pressed = e.Button == MouseButtons.Left; Invalidate(); }
+            protected override void OnMouseUp(MouseEventArgs e) { pressed = false; base.OnMouseUp(e); Invalidate(); }
+        }
+
+        private sealed class AskAnswerWindow : Form
+        {
+            private readonly RichTextBox response = new RichTextBox();
+            private readonly OverlayButton submit = new OverlayButton(false);
+            public event Action Submit;
+
+            public AskAnswerWindow(string title)
+            {
+                Text = title;
+                Font = new Font("Segoe UI", 11);
+                StartPosition = FormStartPosition.Manual;
+                FormBorderStyle = FormBorderStyle.FixedToolWindow;
+                ShowInTaskbar = false;
+                TopMost = true;
+                BackColor = Background;
+                ForeColor = Foreground;
+                ClientSize = new Size(466, 270);
+                HandleCreated += delegate
+                {
+                    int dark = 1;
+                    DwmSetWindowAttribute(Handle, 20, ref dark, sizeof(int));
+                    int rounded = 2;
+                    DwmSetWindowAttribute(Handle, 33, ref rounded, sizeof(int));
+                };
+                response.Bounds = new Rectangle(16, 16, 434, 196);
+                response.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+                response.BorderStyle = BorderStyle.None;
+                response.BackColor = Background;
+                response.ForeColor = Foreground;
+                response.ReadOnly = true;
+                response.DetectUrls = false;
+                response.AccessibleName = "Local AI answer";
+                response.Text = "Listening. Speak your question, then select Stop and ask.";
+                Controls.Add(response);
+                submit.Text = "Stop and ask";
+                submit.Bounds = new Rectangle(306, 223, 144, 32);
+                submit.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+                submit.BackColor = Surface;
+                submit.ForeColor = Foreground;
+                submit.Click += delegate { if (Submit != null) Submit(); };
+                Controls.Add(submit);
+                AcceptButton = submit;
+            }
+
+            public void ShowNear(Rectangle bubble)
+            {
+                var work = Screen.FromRectangle(bubble).WorkingArea;
+                Width = Math.Min(Width, work.Width);
+                Height = Math.Min(Height, work.Height);
+                int above = bubble.Top - Height - 12;
+                int top = above >= work.Top ? above : bubble.Bottom + 12;
+                Location = FloatingControl.Clamp(new Point(bubble.Left + (bubble.Width - Width) / 2, top), Size, work);
+                Show();
+            }
+
+            public void SetWaiting(string text)
+            {
+                submit.Enabled = false;
+                response.Text = text;
+            }
+
+            public void Complete(string text, string notice)
+            {
+                submit.Hide();
+                response.Height = ClientSize.Height - response.Top - 16;
+                response.Text = text.Length > 0 ? text : notice ?? "No answer received.";
+                response.Select(0, 0);
+            }
+
+            protected override bool ProcessDialogKey(Keys keyData)
+            {
+                if (keyData != Keys.Escape) return base.ProcessDialogKey(keyData);
+                Close();
+                return true;
+            }
+        }
     }
 
     internal sealed class PrivacyMark : Control
@@ -1704,10 +2457,11 @@ namespace SpeechRestruct
 
     internal sealed class FloatingControl : Form
     {
-        public readonly AudioIndicator Indicator = new AudioIndicator();
+        public readonly AudioIndicator Indicator;
         public readonly ToolTip Hint = new ToolTip();
-        public FloatingControl()
+        public FloatingControl(bool withIndicator = true)
         {
+            if (withIndicator) Indicator = new AudioIndicator();
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
@@ -1725,6 +2479,58 @@ namespace SpeechRestruct
             int noRound = 1, noBorder = unchecked((int)0xfffffffe);
             DwmSetWindowAttribute(Handle, 33, ref noRound, sizeof(int));
             DwmSetWindowAttribute(Handle, 34, ref noBorder, sizeof(int));
+        }
+
+        internal void UpdateFullscreenVisibility()
+        {
+            UpdateFullscreenVisibility(GetForegroundWindow());
+        }
+
+        internal void UpdateFullscreenVisibility(IntPtr window)
+        {
+            var screen = Screen.FromRectangle(Bounds);
+            SetOverlayVisible(!CoversScreen(window, screen.Bounds));
+        }
+
+        internal void InitializeHidden()
+        {
+            Opacity = 0;
+            Show();
+            SetOverlayVisible(false);
+            Opacity = .98;
+        }
+
+        internal bool NativeVisible { get { return IsHandleCreated && IsWindowVisible(Handle); } }
+
+        internal void SetOverlayVisible(bool show)
+        {
+            if (show == NativeVisible) return;
+            const uint noMoveOrActivation = 0x0001 | 0x0002 | 0x0010;
+            if (show)
+            {
+                // Restore the native window without taking focus from the current app.
+                SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, noMoveOrActivation | 0x0040);
+                return;
+            }
+            if (Indicator != null) Hint.Hide(Indicator);
+            SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, noMoveOrActivation | 0x0004 | 0x0080);
+        }
+
+        internal bool IsIndicatorVisible { get { return IsWindowVisible(Indicator.Handle); } }
+
+        private static bool CoversScreen(IntPtr window, Rectangle screen)
+        {
+            if (window == IntPtr.Zero || window == GetShellWindow() || !IsWindowVisible(window) || IsIconic(window))
+                return false;
+            // A normal maximized window should still show the indicator, even with an auto-hidden taskbar.
+            const int captionAndSizingFrame = 0x00C40000;
+            if (IsZoomed(window) && (GetWindowLong(window, -16) & captionAndSizingFrame) == captionAndSizingFrame)
+                return false;
+            TrayRect bounds;
+            if (DwmGetWindowAttribute(window, 9, out bounds, Marshal.SizeOf(typeof(TrayRect))) != 0 &&
+                !GetWindowRect(window, out bounds)) return false;
+            return bounds.Left <= screen.Left && bounds.Top <= screen.Top &&
+                bounds.Right >= screen.Right && bounds.Bottom >= screen.Bottom;
         }
 
         internal static Point DefaultLocation(Size size)
@@ -1752,6 +2558,15 @@ namespace SpeechRestruct
         private struct TrayRect { public int Left, Top, Right, Bottom; }
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string className, string text);
         [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr handle, out TrayRect rect);
+        [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] private static extern IntPtr GetShellWindow();
+        [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
+        [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr window);
+        [DllImport("user32.dll")] private static extern bool IsZoomed(IntPtr window);
+        [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr window, IntPtr order, int x, int y,
+            int width, int height, uint flags);
+        [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr window, int index);
+        [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out TrayRect value, int size);
         [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
 
         public static GraphicsPath Pill(RectangleF bounds)
@@ -1847,13 +2662,54 @@ namespace SpeechRestruct
         }
     }
 
+    internal static class SpeechRestructMemory
+    {
+        private static readonly HashSet<int> workers = new HashSet<int>();
+
+        public static IDisposable Track(Process process)
+        {
+            int id = process.Id;
+            lock (workers) workers.Add(id);
+            return new TrackedWorker(id);
+        }
+
+        public static long WorkingSetBytes()
+        {
+            long bytes;
+            using (var app = Process.GetCurrentProcess()) bytes = app.WorkingSet64;
+            int[] ids;
+            lock (workers) ids = workers.ToArray();
+            foreach (int id in ids)
+            {
+                try
+                {
+                    using (var worker = Process.GetProcessById(id)) bytes += worker.WorkingSet64;
+                }
+                catch (ArgumentException) { }
+                catch (InvalidOperationException) { }
+                catch (System.ComponentModel.Win32Exception) { }
+            }
+            return bytes;
+        }
+
+        private sealed class TrackedWorker : IDisposable
+        {
+            private readonly int id;
+
+            public TrackedWorker(int id) { this.id = id; }
+
+            public void Dispose() { lock (workers) workers.Remove(id); }
+        }
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     internal struct PhysicalMemory
     {
+        internal const double BytesPerGiB = 1073741824.0;
         private uint size, load;
         private ulong total, available, page, freePage, virtualTotal, virtualFree, virtualExtended;
-        public double Total { get { return total / 1073741824.0; } }
-        public double Available { get { return available / 1073741824.0; } }
+        public double Total { get { return total / BytesPerGiB; } }
+        public double Available { get { return available / BytesPerGiB; } }
         public static PhysicalMemory Read()
         {
             var memory = new PhysicalMemory { size = (uint)Marshal.SizeOf(typeof(PhysicalMemory)) };
