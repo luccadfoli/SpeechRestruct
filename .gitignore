@@ -14,3 +14,6 @@ ggml-*.bin
 /SpeechRestruct-Installer-Test.exe
 /SpeechRestruct-Source.zip
 /SpeechRestruct-Windows.zip
+
+# Local archives from earlier builds and tests.
+/.local/

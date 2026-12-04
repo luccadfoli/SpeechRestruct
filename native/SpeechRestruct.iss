@@ -27,7 +27,7 @@ SetupIconFile=SpeechRestruct.ico
 UninstallDisplayIcon={app}\SpeechRestruct.exe
 UninstallDisplayName={#InstallName}
 OutputBaseFilename={#SetupFile}
-OutputDir=..\..\
+OutputDir=..\
 Compression=lzma2/fast
 SolidCompression=yes
 CloseApplications=yes
@@ -39,6 +39,7 @@ AppMutex=Local\SpeechRestruct.Desktop
 [Files]
 Source: "..\SpeechRestruct.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\THIRD-PARTY.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\Whisper\*.dll"; DestDir: "{app}\Whisper"; Flags: ignoreversion
 Source: "..\Whisper\whisper-cli.exe"; DestDir: "{app}\Whisper"; Flags: ignoreversion
 Source: "..\Whisper\ggml-small.en-q5_1.bin"; DestDir: "{app}\Whisper"; Flags: ignoreversion

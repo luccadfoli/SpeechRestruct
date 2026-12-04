@@ -1,6 +1,6 @@
 # SpeechRestruct preview architecture
 
-The release is a 64-bit Windows Forms application built against .NET Framework 4.8. `native/Build.ps1` compiles the executable. Copy the `Whisper` folder from the Windows release ZIP next to the rebuilt executable for runtime tests.
+The release is a 64-bit Windows Forms application built against .NET Framework 4.8. `native/Build.ps1` compiles the executable. Place the release's `Whisper` and `LocalAI` folders next to the rebuilt executable for runtime tests.
 
 ## Capture, formatting, and paste
 
