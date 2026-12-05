@@ -1,47 +1,62 @@
+/* GitHub release assets are the source of truth for available platform downloads. */
+const releaseRepository = 'luccadfoli/SpeechRestruct';
+const downloadAssets = {
+  'SpeechRestruct-Setup.exe': 'download',
+  'SpeechRestruct-macOS-arm64.dmg': 'download-mac-arm64',
+  'SpeechRestruct-macOS-x64.dmg': 'download-mac-x64',
+};
+
 async function showDownloadCount() {
-  const installer = document.getElementById('download');
   const counter = document.getElementById('download-count');
-  // Use the download link to identify the repository and installer filename.
-  const path = new URL(installer.href).pathname;
-  const match = path.match(/^\/([^/]+\/[^/]+)\/releases\/download\/[^/]+\/([^/]+)$/);
-  if (!match) return;
-
-  const [, repository, filename] = match;
-  const installerName = decodeURIComponent(filename);
+  const macStatus = document.getElementById('mac-download-status');
   try {
-    const options = {
-      headers: { Accept: 'application/vnd.github+json' },
-      signal: AbortSignal.timeout(8000),
-    };
-    let releasesUrl = `https://api.github.com/repos/${repository}/releases?per_page=100`;
+    let url = `https://api.github.com/repos/${releaseRepository}/releases?per_page=100`;
     let total = 0;
-    let foundInstaller = false;
-
-    while (releasesUrl) {
-      const response = await fetch(releasesUrl, options);
+    let found = false;
+    const available = new Set();
+    while (url) {
+      const response = await fetch(url, {
+        headers: { Accept: 'application/vnd.github+json' },
+        signal: AbortSignal.timeout(8000),
+      });
       if (!response.ok) throw new Error('GitHub releases unavailable');
-
       const releases = await response.json();
+      if (!Array.isArray(releases)) throw new Error('Invalid release response');
       for (const release of releases) {
-        const asset = release.assets.find(asset => asset.name === installerName);
-        if (!asset) continue;
-
-        const count = asset.download_count;
-        if (!Number.isSafeInteger(count) || count < 0) throw new Error('GitHub download count unavailable');
-        total += count;
-        foundInstaller = true;
+        if (release.draft) continue;
+        for (const asset of release.assets || []) {
+          const id = downloadAssets[asset.name];
+          if (!id) continue;
+          if (!Number.isSafeInteger(asset.download_count) || asset.download_count < 0) throw new Error('Invalid download count');
+          total += asset.download_count;
+          found = true;
+          if (!available.has(asset.name) && asset.state === 'uploaded') {
+            const link = document.getElementById(id);
+            const target = new URL(asset.browser_download_url);
+            if (target.protocol !== 'https:' || target.hostname !== 'github.com' ||
+                !target.pathname.startsWith(`/${releaseRepository}/releases/download/`)) continue;
+            link.href = target.href;
+            link.removeAttribute('aria-disabled');
+            link.removeAttribute('tabindex');
+            available.add(asset.name);
+          }
+        }
       }
-      releasesUrl = response.headers.get('Link')?.match(/<([^>]+)>;\s*rel="next"/)?.[1];
+      const next = response.headers.get('Link')?.match(/<([^>]+)>;\s*rel="next"/)?.[1];
+      if (next && new URL(next).origin !== 'https://api.github.com') throw new Error('Invalid pagination URL');
+      url = next;
     }
-
-    if (!foundInstaller || !Number.isSafeInteger(total)) throw new Error('GitHub download total unavailable');
-
-    const label = total === 1 ? 'total installer download' : 'total installer downloads';
-    counter.textContent = `${new Intl.NumberFormat().format(total)} ${label} on GitHub`;
+    if (!found || !Number.isSafeInteger(total)) throw new Error('No installer downloads');
+    counter.textContent = `${new Intl.NumberFormat().format(total)} total installer ${total === 1 ? 'download' : 'downloads'} on GitHub`;
+    const macs = [...available].filter(name => name.endsWith('.dmg'));
+    macStatus.textContent = macs.length === 2 ? 'macOS 13+ · disk image · local models included · preview' :
+      macs.length === 1 ? 'One Mac build is available. The other architecture is still being prepared.' :
+      'macOS preview is being prepared. Downloads activate when Mac installers are attached to a release.';
   } catch {
     counter.textContent = 'GitHub download count unavailable';
+    macStatus.textContent = 'Mac download availability could not be checked. Visit GitHub Releases for available installers.';
   }
   counter.hidden = false;
 }
 
-showDownloadCount();
+if (typeof document !== 'undefined') showDownloadCount();

@@ -4,8 +4,8 @@ The release is a 64-bit Windows Forms application built against .NET Framework 4
 
 ## Capture, formatting, and paste
 
-1. The global shortcut captures the focused field. Windows microphone audio stays in memory. Long dictations can start overlapping Whisper jobs while the user speaks.
-2. Whisper Small English receives audio through a local process pipe. If draft chunks disagree at a boundary, SpeechRestruct transcribes the complete capture again.
+1. The global shortcut captures the focused field. Windows microphone audio stays in memory until recording stops; partial transcription and insertion are disabled.
+2. Whisper Small English receives the complete recording through a local process pipe after capture stops.
 3. After recording stops, the selected formatter receives the complete transcript over loopback, with dictionary replacements applied. Restruct-Sure uses editing instructions and five demonstration messages from `native/DictationInstructions.cs`. Qwen chooses the edited text and layout; content is not rejected by word-order checks. The default starts the bundled llama.cpp runtime with Qwen2.5 1.5B Instruct. A user GGUF uses the same runtime without copying the file. External Ollama and OpenAI-compatible servers use their own local chat endpoints. Raw text is excluded from paste and history. Text above the formatter's 6,000-character window is split; the runtime context is 4,096 tokens.
 4. Paste checks the destination and excludes password fields. If focus changes or insertion fails, the edited result is available in history.
 
@@ -20,3 +20,7 @@ The release is a 64-bit Windows Forms application built against .NET Framework 4
 The compiled app accepts `--smoke-test`, `--history-test`, `--fidelity-test`, `--pipeline-test`, and `--insert-test`. These exercise the UI, bounded encrypted history, formatter, generated-speech pipeline, and controlled clipboard insertion. The insertion check opens a temporary test editor and restores the clipboard.
 
 The preview is unsigned. The checks do not replace a live microphone test on each target PC and do not establish compatibility with every Windows application.
+
+## macOS port
+
+`macos/Sources` contains a native SwiftUI/AppKit application with AVAudioEngine capture, Accessibility destination checks and paste, a floating panel, a menu-bar item, local worker management, custom local-model connections and Keychain-backed encrypted history. `scripts/export-prompts.py` exports the Windows prompt source into `shared/dictation.json`; CI checks parity before building the Mac app. `.github/workflows/macos.yml` compiles Apple silicon and Intel applications on a macOS runner and can attach complete DMGs to a specified release. Refer to `macos/README.md` for current verification limits and parity gaps.

@@ -1,5 +1,9 @@
 # SpeechRestruct
 
+## macOS preview port
+
+The native Mac app and GitHub build workflow are in [macos](macos/README.md). Windows and Mac live in this repository with shared editing instructions and separate native applications. Push the files to run macOS compile checks, then use **Actions → Build macOS → Run workflow** with an existing release tag to build full Apple silicon and Intel DMGs. The website enables Mac buttons when those assets exist. The port was prepared on Windows and still needs compilation and real-Mac validation; it is not a verified production release.
+
 ## Install
 
 Download `SpeechRestruct-Setup.exe` from GitHub Releases and run it on Windows 11 or Windows 10 22H2 (x64). The installer includes Whisper Small English for speech recognition, llama.cpp for local editing, and the recommended **Qwen2.5 1.5B Instruct** model. It installs the signed Microsoft C++ runtime if Windows needs it. The recommended path works offline after installation without an Ollama download or a separate model setup step.

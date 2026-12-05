@@ -1,0 +1,44 @@
+name: Build macOS
+on:
+  push:
+    paths: ['macos/**', 'shared/**', 'scripts/export-prompts.py', 'native/DictationInstructions.cs', '.github/workflows/macos.yml']
+  pull_request:
+    paths: ['macos/**', 'shared/**', 'scripts/export-prompts.py', 'native/DictationInstructions.cs', '.github/workflows/macos.yml']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Existing GitHub release tag to attach full Mac DMGs to (leave empty for compile check)'
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify shared editing instructions
+        run: python3 scripts/export-prompts.py --check
+      - name: Build native app
+        env:
+          ARCH: ${{ matrix.arch }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [[ -n "$RELEASE_TAG" ]]; then export BUNDLE_RUNTIME=1; fi
+          bash macos/build.sh "$ARCH"
+      - name: Attach Mac installers to the selected release
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          gh release view "$RELEASE_TAG"
+          gh release upload "$RELEASE_TAG" .local/macos/"$ARCH"/*.dmg .local/macos/"$ARCH"/*.sha256

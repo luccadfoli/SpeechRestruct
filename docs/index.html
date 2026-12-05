@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SpeechRestruct turns speech into clean text on your Windows PC. Download the installer and dictate with Ctrl + Win.">
+  <meta name="description" content="SpeechRestruct turns speech into clean text locally. Download for Windows or macOS.">
   <meta name="theme-color" content="#11151c">
-  <title>SpeechRestruct — Local dictation for Windows</title>
+  <title>SpeechRestruct — Local dictation</title>
   <link rel="icon" href="assets/icon.ico">
   <link rel="stylesheet" href="styles.css">
   <script src="downloads.js" defer></script>
@@ -23,14 +23,19 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title">Speak naturally.<br><span>Get clean text.</span></h1>
-        <p>Hold Ctrl + Win and talk. SpeechRestruct cleans up your dictation, turns spoken lists into bullets, and inserts the result where you’re typing.</p>
+        <p>Speak naturally. SpeechRestruct cleans up your dictation, formats clear lists, and inserts the result where you’re typing. Hold Ctrl + Win on Windows, or Control + Option on Mac.</p>
         <a class="download" id="download" href="https://github.com/luccadfoli/SpeechRestruct/releases/download/v0.9.5/SpeechRestruct-Setup.exe">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M2 4.5 11 3v8H2zm10-1.7L22 1v10H12zM2 12h9v9l-9-1.5zm10 0h10v11l-10-1.8z"/></svg>
           Download for Windows
         </a>
         <p class="download-meta">Windows 11 or Windows 10 22H2 · x64 installer</p>
         <p class="download-meta" id="download-count" aria-live="polite" hidden></p>
-        <p class="platform-note">macOS coming soon</p>
+        <div class="mac-downloads" aria-label="macOS downloads">
+          <a class="download download-secondary" id="download-mac-arm64" aria-disabled="true" tabindex="-1">Mac · Apple silicon</a>
+          <a class="download download-secondary" id="download-mac-x64" aria-disabled="true" tabindex="-1">Mac · Intel</a>
+        </div>
+        <p class="download-meta" id="mac-download-status" aria-live="polite">macOS preview downloads appear here after the first Mac release is built.</p>
+        <noscript><p class="download-meta">Find available Mac downloads on <a href="https://github.com/luccadfoli/SpeechRestruct/releases">GitHub Releases</a>.</p></noscript>
       </div>
       <figure class="app-preview">
         <a href="assets/app.png" aria-label="View the full-size SpeechRestruct screenshot"><img src="assets/app.png" width="856" height="586" alt="SpeechRestruct’s dark settings window showing the dictation history, mode selection, and RAM meter"></a>
@@ -41,7 +46,7 @@
     <section class="details" aria-label="How SpeechRestruct works">
       <div class="privacy">
         <div class="privacy-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div>
-        <h2>Your voice stays on your PC</h2>
+        <h2>Your voice stays on your computer</h2>
         <p>Speech recognition and editing run locally. Use the included Qwen2.5 1.5B Instruct model or choose your own local model in settings.</p>
       </div>
       <div class="quick-menu">
@@ -60,6 +65,14 @@
         <li>Choose your shortcut location and local model in the installer. The recommended model is included.</li>
         <li>Open SpeechRestruct, click a text field, and hold <kbd>Ctrl</kbd> + <kbd>Win</kbd> to dictate. Release to finish.</li>
       </ol>
+      <h3>On Mac</h3>
+      <ol>
+        <li>Choose Apple silicon for an M-series Mac, or Intel for an Intel Mac. Requires macOS 13 or later.</li>
+        <li>Open the downloaded disk image, drag <strong>SpeechRestruct</strong> into <strong>Applications</strong>, and open it there. The full download includes the local speech engine and recommended model.</li>
+        <li>Choose your model and enable microphone and Accessibility permissions when prompted. macOS controls these permissions in System Settings → Privacy &amp; Security.</li>
+        <li>Focus a text field and hold <kbd>Control</kbd> + <kbd>Option</kbd>. Release to transcribe and restructure.</li>
+      </ol>
+      <p class="download-meta">The Mac port is a preview and needs validation on real Macs. Early builds are not Apple-notarized. See the <a href="https://github.com/luccadfoli/SpeechRestruct/blob/main/macos/README.md">Mac setup and release notes</a> before installing.</p>
     </section>
   </main>
 

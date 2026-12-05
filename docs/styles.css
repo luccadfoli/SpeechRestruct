@@ -52,6 +52,10 @@ h1 span { color: var(--accent); }
   text-decoration: none;
 }
 .download:hover { background: #c6e2ff; }
+.mac-downloads { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.2rem; }
+.download-secondary { background: #263342; color: #e0e9f5; font-size: .9rem; min-height: 2.8rem; }
+.download[aria-disabled="true"] { opacity: .5; cursor: default; background: #263342; }
+.install h3 { margin-top: 1.7rem; }
 .download-meta { color: var(--muted); margin-top: .65rem; font-size: .875rem; }
 #download-count { margin-top: .3rem; font-variant-numeric: tabular-nums; }
 .platform-note { display: inline-block; margin-top: 1rem; border: 1px solid #3b4b60; border-radius: 2rem; padding: .33rem .7rem; color: #c7d4e5; font-size: .875rem; }
