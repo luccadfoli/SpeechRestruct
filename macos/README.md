@@ -1,6 +1,6 @@
 # SpeechRestruct for macOS — initial preview port
 
-This folder is a native Swift/AppKit/SwiftUI app targeting macOS 13 and later. Windows and Mac stay in the same repository and produce different applications. The Windows executable is not converted into a Mac executable. The Mac build uses the same restructuring instructions and five examples exported from the Windows prompt source into `shared/dictation.json`.
+This folder is a native Swift/AppKit/SwiftUI app targeting macOS 13.3 and later. Windows and Mac stay in the same repository and produce different applications. The Windows executable is not converted into a Mac executable. The Mac build uses the same restructuring instructions and five examples exported from the Windows prompt source into `shared/dictation.json`.
 
 **Verification status:** prepared on Windows. Shared-prompt parity, website download logic, metadata and shell syntax can be checked here. Swift compilation, microphone capture, global shortcuts, Accessibility insertion, Dock/full-screen behavior and signing must be validated on macOS. No ready-to-install Mac disk image has been produced on this Windows computer. The GitHub workflow performs the Mac builds after you push these files.
 
@@ -58,7 +58,7 @@ The release workflow uploads assets but does not silently replace an existing as
 
 ## Real-Mac acceptance checklist
 
-- Both architecture builds compile and open from Applications on macOS 13+.
+- Both architecture builds compile and open from Applications on macOS 13.3+.
 - First launch offers default/custom model choice; default dictation works offline.
 - Permissions can be denied/regranted; the app shows an actionable status instead of silently failing.
 - Shortcut works while another app is focused, in either modifier-key order; hands-free and Escape behave correctly.

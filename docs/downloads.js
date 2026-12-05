@@ -49,7 +49,7 @@ async function showDownloadCount() {
     if (!found || !Number.isSafeInteger(total)) throw new Error('No installer downloads');
     counter.textContent = `${new Intl.NumberFormat().format(total)} total installer ${total === 1 ? 'download' : 'downloads'} on GitHub`;
     const macs = [...available].filter(name => name.endsWith('.dmg'));
-    macStatus.textContent = macs.length === 2 ? 'macOS 13+ · disk image · local models included · preview' :
+    macStatus.textContent = macs.length === 2 ? 'macOS 13.3+ · disk image · local models included · preview' :
       macs.length === 1 ? 'One Mac build is available. The other architecture is still being prepared.' :
       'macOS preview is being prepared. Downloads activate when Mac installers are attached to a release.';
   } catch {

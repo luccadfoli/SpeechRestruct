@@ -24,7 +24,7 @@ PY
 cp "$ROOT/shared/dictation.json" "$APP/Contents/Resources/dictation.json"
 cp "$ROOT/THIRD-PARTY.md" "$APP/Contents/Resources/THIRD-PARTY.md"
 SDK="$(xcrun --sdk macosx --show-sdk-path)"
-xcrun swiftc -swift-version 5 -parse-as-library -O -target "$ARCH-apple-macosx13.0" -sdk "$SDK" \
+xcrun swiftc -swift-version 5 -parse-as-library -O -target "$ARCH-apple-macosx13.3" -sdk "$SDK" \
   "$ROOT"/macos/Sources/*.swift -o "$APP/Contents/MacOS/SpeechRestruct" \
   -framework AppKit -framework SwiftUI -framework AVFoundation -framework ApplicationServices \
   -framework ServiceManagement -framework Security -framework CryptoKit
