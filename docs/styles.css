@@ -109,12 +109,12 @@ kbd { padding: .08em .33em; border: 1px solid #465467; border-radius: .3rem; bac
 .guide-card p { color: var(--muted); line-height: 1.65; }
 .guide-card span { display: block; margin-top: 1rem; color: var(--accent); font-size: .9rem; }
 .guide-index-link { color: var(--accent); margin-top: 1.7rem; line-height: 1.8; }
-.reading { max-width: 54rem; padding-bottom: 3rem; }
+.reading { max-width: 50rem; padding-bottom: 3rem; }
 .breadcrumbs { color: var(--muted); font-size: .875rem; padding-top: 2rem; }
-.article-header { padding-block: 2.5rem 1.8rem; }
+.article-header { padding-block: 2.5rem 1.8rem; border-bottom: 1px solid var(--line); }
 .article-header h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.13; letter-spacing: -.035em; }
 .article-meta { font-size: .85rem; color: var(--muted); margin-top: 1.25rem; line-height: 1.8; }
-.article-body { font-size: 1.05rem; line-height: 1.8; overflow-wrap: anywhere; }
+.article-body { padding-top: 1.8rem; font-size: 1.05rem; line-height: 1.8; overflow-wrap: anywhere; }
 .article-body p { margin-block: 1rem; }
 .article-body .lead { font-size: 1.2rem; color: #d6e2f2; margin-top: 0; }
 .article-body h2 { font-size: 1.5rem; margin-block: 2.4rem .8rem; line-height: 1.35; letter-spacing: -.02em; }
@@ -128,11 +128,22 @@ kbd { padding: .08em .33em; border: 1px solid #465467; border-radius: .3rem; bac
 .article-body th { background: #202b39; }
 .table-wrap, .table-scroll { overflow-x: auto; margin-block: 1.4rem; }
 .article-body .note { border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; background: #1b2430; }
+.article-body .example { padding: 1.4rem; margin-block: 1.5rem; border: 1px solid var(--line); border-radius: .75rem; background: #191f29; }
+.article-body .example > :first-child { margin-top: 0; }
+.article-body .example > :last-child { margin-bottom: 0; }
+.article-body .guide-card { display: flex; flex-direction: column; }
+.article-body .guide-card h3 { font-size: 1.1rem; line-height: 1.4; margin: 0 0 .6rem; }
+.article-body .guide-card p { font-size: 1rem; line-height: 1.65; margin: 0; }
+.article-body .guide-card span { margin-top: auto; padding-top: 1rem; }
+.article-body table caption { text-align: left; font-weight: 600; color: var(--muted); margin-bottom: .75rem; }
 .article-cta { border: 1px solid var(--line); border-radius: .9rem; background: #1b2736; padding: 1.5rem; margin-top: 3rem; }
 .article-cta p { margin-block: .7rem 1rem; color: var(--muted); line-height: 1.7; }
 .related-guides { margin-top: 2rem; line-height: 1.8; }
 .related-guides p { margin-top: .6rem; }
-.faq-item { border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+.faq-item { border-bottom: 1px solid var(--line); padding-block: 1.6rem; }
+.article-body .faq-item h2 { margin: 0 0 .8rem; }
+.article-body .faq-item p { margin: 0; }
+.guide-page .site-header, .guide-page .site-footer { max-width: 75rem; }
 @media (max-width: 42rem) {
   .guide-grid { grid-template-columns: minmax(0, 1fr); }
   .article-body { font-size: 1rem; }

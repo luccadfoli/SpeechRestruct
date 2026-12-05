@@ -1,7 +1,9 @@
 """Build checked-in GitHub Pages guides. Run with Python 3; no packages needed."""
 from html import escape
+import hashlib
 import json
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
 
 from site_articles import ARTICLES, FAQ
@@ -11,6 +13,8 @@ DOCS = ROOT / 'docs'
 BASE = 'https://luccadfoli.github.io/SpeechRestruct/'
 REPO = 'https://github.com/luccadfoli/SpeechRestruct'
 DATE = '2026-12-05'
+AUTHOR = 'Lucca Oliveira'
+STYLE_VERSION = hashlib.sha256((DOCS / 'styles.css').read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:12]
 
 
 def metadata(title, description, path, schema):
@@ -46,7 +50,7 @@ def render(path, title, heading, description, body, hub=False):
     schema = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebPage' if hub else 'Article', 'name': heading, 'headline': heading,
          'description': description, 'url': BASE + path, 'inLanguage': 'en',
-         'dateModified': DATE, 'author': {'@type': 'Person', 'name': 'Lucca DF Oliveira',
+         'dateModified': DATE, 'author': {'@type': 'Person', 'name': AUTHOR,
                                        'url': 'https://www.linkedin.com/in/lucca-df-oliveira'},
          'isPartOf': {'@type': 'WebSite', 'name': 'SpeechRestruct', 'url': BASE}},
         {'@type': 'BreadcrumbList', 'itemListElement': crumbs}]}
@@ -58,9 +62,9 @@ def render(path, title, heading, description, body, hub=False):
   <meta name="theme-color" content="#11151c">
   {metadata(title, description, path, schema)}
   <link rel="icon" href="{prefix}assets/icon.ico">
-  <link rel="stylesheet" href="{prefix}styles.css">
+  <link rel="stylesheet" href="{prefix}styles.css?v={STYLE_VERSION}">
 </head>
-<body>
+<body class="guide-page">
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-header shell">
     <a class="brand" href="{prefix}"><img src="{prefix}assets/icon.ico" alt="" width="32" height="32">SpeechRestruct</a>
@@ -69,7 +73,7 @@ def render(path, title, heading, description, body, hub=False):
   <main class="shell reading" id="content">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{prefix}">Home</a> / {'Guides' if hub else '<a href="../">Guides</a> / Article'}</nav>
     <article>
-      <header class="article-header"><p class="eyebrow">Local dictation · Practical guides</p><h1>{escape(heading)}</h1><p class="article-meta">By <a href="https://www.linkedin.com/in/lucca-df-oliveira">Lucca DF Oliveira</a> · Updated <time datetime="{DATE}">5 December 2026</time></p></header>
+      <header class="article-header"><p class="eyebrow">Local dictation · Practical guides</p><h1>{escape(heading)}</h1><p class="article-meta">By <a rel="author" href="https://www.linkedin.com/in/lucca-df-oliveira">{AUTHOR}</a><span aria-hidden="true"> · </span><span>Updated <time datetime="{DATE}">5 December 2026</time></span></p></header>
       <div class="article-body">{body}</div>
     </article>
     <aside class="article-cta" aria-label="Download SpeechRestruct"><h2>Try it with your own words</h2><p>Windows installer and Mac preview downloads, with the recommended local models included.</p><a class="download" href="{prefix}#install">Get SpeechRestruct</a></aside>
@@ -104,7 +108,7 @@ def build():
          'applicationCategory': 'ProductivityApplication', 'operatingSystem': 'Windows 10 22H2+, Windows 11; macOS 13.3+ (preview)',
          'description': 'Local speech recognition and AI editing for desktop dictation, with bundled models and optional local model settings.',
          'image': BASE + 'assets/app.png', 'downloadUrl': REPO + '/releases',
-         'author': {'@type': 'Person', 'name': 'Lucca DF Oliveira', 'url': 'https://www.linkedin.com/in/lucca-df-oliveira'}}]}
+         'author': {'@type': 'Person', 'name': AUTHOR, 'url': 'https://www.linkedin.com/in/lucca-df-oliveira'}}]}
     block = start + '\n  ' + metadata('SpeechRestruct — Offline AI Dictation for Windows & Mac',
         'Turn speech into clean text with local AI. SpeechRestruct includes offline speech recognition and editing models for Windows, with a Mac preview available.', '', schema) + '\n  ' + end
     if start in html:
@@ -134,6 +138,7 @@ def build():
         html = html.replace('<a href="#install">Install</a>', '<a href="#install">Install</a>\n      <a href="guides/">Guides</a>')
     if 'class="skip-link"' not in html:
         html = html.replace('<body>', '<body>\n  <a class="skip-link" href="#main">Skip to content</a>').replace('<main class="shell">', '<main class="shell" id="main">')
+    html = re.sub(r'href="styles\.css(?:\?v=[a-f0-9]+)?"', f'href="styles.css?v={STYLE_VERSION}"', html)
     home.write_text(html, encoding='utf-8')
     ET.register_namespace('', 'http://www.sitemaps.org/schemas/sitemap/0.9')
     ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'

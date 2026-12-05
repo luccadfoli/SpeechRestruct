@@ -1,5 +1,6 @@
 """Check generated static SEO pages and local crawl paths without dependencies."""
 from html.parser import HTMLParser
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -79,6 +80,10 @@ def main():
     titles, descriptions, canonicals = set(), set(), set()
     crawl = {}
     for file, page in pages.items():
+        source = file.read_text(encoding='utf-8')
+        style_version = hashlib.sha256((DOCS / 'styles.css').read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:12]
+        assert f'styles.css?v={style_version}' in source, f'{file}: stale stylesheet reference'
+        assert 'Lucca DF Oliveira' not in source, f'{file}: outdated author name'
         rel = file.relative_to(DOCS.resolve()).as_posix()
         url = BASE + (rel[:-10] if rel.endswith('index.html') else rel)
         assert page.h1 == 1, f'{rel}: expected one h1'
@@ -105,6 +110,8 @@ def main():
             if path.resolve() in pages:
                 crawl[url].add(pages[path.resolve()].canonicals[0])
         if '/guides/' in url:
+            assert 'class="guide-page"' in source, f'{rel}: missing shared page layout'
+            assert 'rel="author"' in source and '>Lucca Oliveira</a>' in source, f'{rel}: incorrect byline'
             words = len(re.findall(r"\b[\w'-]+\b", ' '.join(page.text)))
             assert words > 250, f'{rel}: unexpectedly thin page ({words} words)'
             print(f'{rel}: {words} words, metadata and links OK')
