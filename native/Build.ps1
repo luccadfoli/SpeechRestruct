@@ -15,6 +15,7 @@ $options = @(
     "/reference:$(Join-Path $automation 'UIAutomationTypes.dll')",
     "/reference:$speech",
     (Join-Path $PSScriptRoot 'Program.cs'),
+    (Join-Path $PSScriptRoot 'AssemblyInfo.cs'),
     (Join-Path $PSScriptRoot 'Native.cs'),
     (Join-Path $PSScriptRoot 'Whisper.cs'),
     (Join-Path $PSScriptRoot 'LocalFormatter.cs'),

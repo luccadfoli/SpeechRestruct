@@ -1,4 +1,4 @@
-#define AppVersion "0.9.5"
+#define AppVersion "0.10.0"
 #ifdef WorkflowTest
   #define InstallName "SpeechRestruct Installer Test"
   #define InstallId "SpeechRestruct.InstallerTest"

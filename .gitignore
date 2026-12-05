@@ -11,6 +11,7 @@ ggml-*.bin
 # Generated application and release files.
 /SpeechRestruct.exe
 /SpeechRestruct-Setup.exe
+/SpeechRestruct-Setup.exe.sha256
 /SpeechRestruct-Installer-Test.exe
 /SpeechRestruct-Source.zip
 /SpeechRestruct-Windows.zip
