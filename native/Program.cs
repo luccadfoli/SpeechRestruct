@@ -28,7 +28,8 @@ namespace SpeechRestruct
             bool layoutPreview = Array.IndexOf(args, "--layout-preview") >= 0;
             bool smoke = layoutPreview || Array.IndexOf(args, "--smoke-test") >= 0;
             if (smoke) Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
-            bool showSettings = Array.IndexOf(args, "--show-settings") >= 0;
+            bool showSettings = Array.IndexOf(args, "--show-settings") >= 0 ||
+                Array.IndexOf(args, "--background") < 0;
             int modelTest = Array.IndexOf(args, "--model-test");
             try
             {
@@ -192,6 +193,7 @@ namespace SpeechRestruct
             if (LocalFormatter.StableOpening(opening + " The delivery will arrive very early") != opening ||
                 LocalFormatter.StableOpening("Ask Dr. Smith to check the front door") != "" ||
                 LocalFormatter.StableOpening("Three quick things. First, check the door. Second, the truck is due any moment.") != "" ||
+                LocalFormatter.StableOpening("Here's what we need to do. Check the door. Send the notes to Maya before dinner.") != "" ||
                 !LocalFormatter.TryUnsentText(opening.ToUpperInvariant() + " Please please lock it.", opening, out rest) ||
                 rest != "Please please lock it." ||
                 LocalFormatter.TryUnsentText("We should check the back door. " + after, opening, out rest)) return 55;
@@ -202,7 +204,7 @@ namespace SpeechRestruct
                 DraftTranscription.Merge("Listen now now now now.", "now now now now and stop.") != null) return 56;
             var longText = string.Join(" ", Enumerable.Repeat(opening + " " + after, 75));
             var windows = LocalFormatter.EditingWindows(longText).ToArray();
-            if (windows.Length < 3 || windows.Any(window => window.Length > 1800) ||
+            if (windows.Length < 2 || windows.Any(window => window.Length > 6000) ||
                 string.Join(" ", windows) != longText) return 57;
             try
             {
@@ -265,10 +267,37 @@ namespace SpeechRestruct
             if (!LocalFormatter.PreservesWords(correct, shifted) ||
                 LocalFormatter.PreservesListBoundaries(correct, shifted) ||
                 !LocalFormatter.PreservesListBoundaries(correct, wrapped)) return 52;
+            const string shopping = "Get apples and pears, two lemons and oat milk.";
+            const string shoppingList = "Get:\n- Apples and pears\n- Two lemons\n- Oat milk.";
+            if (LocalFormatter.ValidateUnnumberedList(shopping, shoppingList) != shoppingList ||
+                LocalFormatter.ValidateUnnumberedList(shopping, shoppingList.Replace("Apples and pears", "Apples pears")) != null ||
+                LocalFormatter.ValidateUnnumberedList(shopping, shoppingList.Replace("Two lemons", "Three lemons")) != null ||
+                LocalFormatter.ValidateUnnumberedList(shopping.Replace("milk.", "milk for Maya."), shoppingList) !=
+                    shoppingList.Replace("milk.", "milk for Maya.") ||
+                LocalFormatter.ValidateUnnumberedList(shopping.Replace("milk.", "milk for Maya. Send the invoice."), shoppingList) != null) return 52;
             try
             {
-                var edited = LocalFormatter.Format(numbered, 2, CancellationToken.None);
-                return LocalFormatter.PreservesWords(prepared, edited) && LocalFormatter.PreservesListBoundaries(prepared, edited) ? 0 : 53;
+                var profile = FormatterProfile.Create(0, null, null);
+                using (var session = new LocalFormatter.ModelSession(profile))
+                {
+                    var edited = LocalFormatter.FormatLong(numbered, 2, CancellationToken.None, profile, session: session);
+                    if (!LocalFormatter.PreservesWords(prepared, edited) || !LocalFormatter.PreservesListBoundaries(prepared, edited)) return 53;
+
+                    const string errands = "For Saturday, text Priya about the keys, pick up milk before 11:30 and book a table for five.";
+                    const string supplies = "We need paper cups, two bags of ice and extra napkins for the party.";
+                    const string prose = "I called Priya and she told me the shop was already closed.";
+                    foreach (string input in new[] { errands, supplies, prose })
+                    {
+                        var result = LocalFormatter.FormatLong(input, 2, CancellationToken.None, profile, session: session);
+                        int expectedBullets = input == prose ? 0 : 3;
+                        int bullets = System.Text.RegularExpressions.Regex.Matches(result, @"(?m)^[-•] ").Count;
+                        if (bullets == expectedBullets && (LocalFormatter.PreservesWords(input, result) ||
+                            LocalFormatter.ValidateUnnumberedList(input, result) == result)) continue;
+                        Console.Error.WriteLine("Unexpected list formatting for: " + input + "\nResult: " + result);
+                        return 53;
+                    }
+                }
+                return 0;
             }
             catch (Exception error) { Console.Error.WriteLine(error.Message); return 54; }
         }
@@ -280,6 +309,11 @@ namespace SpeechRestruct
             const string quoted = "She said, \"Try burritos. Oh wait, never mind. Have tacos.\"";
             const string standalone = "It's been a long day. Never mind.";
             const string ordinary = "Bring the notes. Never mind the formatting for now.";
+            const string bookingCorrection = "From Saturday I text Priya about the keys, pick up milk before 11:30, and book a table for 5, actually book two tables, one for 5 and one for 7.";
+            const string correctedBooking = "From Saturday I text Priya about the keys, pick up milk before 11:30, and book two tables, one for 5 and one for 7.";
+            const string addedBooking = "Book a table for Friday. Actually, book a table for Saturday too.";
+            const string anotherTable = "Book a table for five, actually book another table for two.";
+            const string quotedBooking = "She said, \"Book one table, actually book two tables.\"";
             const string joined = "Alright, let's test two things the first thing is if I can actually use the voice to text feature " +
                 "and second thing if I could get some burritos. Oh wait, nevermind. If I could actually send it to GitHub.";
             const string missingCue = "The first thing is if I can use voice to text and if I can get some burritos. Oh wait, never mind. Send it to GitHub.";
@@ -287,6 +321,12 @@ namespace SpeechRestruct
                 LocalFormatter.ApplySpokenRevisions(standalone) != standalone ||
                 LocalFormatter.ApplySpokenRevisions(ordinary) != ordinary ||
                 LocalFormatter.ApplySpokenRevisions(missingCue) != missingCue ||
+                LocalFormatter.ApplySpokenRevisions(bookingCorrection) != correctedBooking ||
+                LocalFormatter.ApplySpokenRevisions(addedBooking) != addedBooking ||
+                LocalFormatter.ApplySpokenRevisions(anotherTable) != anotherTable ||
+                LocalFormatter.ApplySpokenRevisions(quotedBooking) != quotedBooking ||
+                LocalFormatter.ApplySpokenRevisions("Please send it to Mia. Actually, send it to Priya.") != "Please send it to Priya." ||
+                LocalFormatter.ApplySpokenRevisions("Book a table. Actually, we already have one.") != "Book a table. Actually, we already have one." ||
                 LocalFormatter.ApplySpokenRevisions("I'll ask Dr. Smith. Scratch that, I'll ask Dr. Jones.") != "I'll ask Dr. Jones." ||
                 LocalFormatter.ApplySpokenRevisions("First, book a table at 7.15. Second, get burritos. Scratch that. Bring coffee.") !=
                     "First, book a table at 7.15. Second, Bring coffee.") return 46;
@@ -304,8 +344,17 @@ namespace SpeechRestruct
             {
                 var result = LocalFormatter.Format(joined, 2, CancellationToken.None);
                 int bullets = System.Text.RegularExpressions.Regex.Matches(result, @"(?m)^[-•] ").Count;
-                return LocalFormatter.PreservesWords(expectedJoined, result) &&
-                    result.Contains("GitHub") && bullets == 2 ? 0 : 48;
+                if (!LocalFormatter.PreservesWords(expectedJoined, result) || !result.Contains("GitHub") || bullets != 2) return 48;
+                var booking = LocalFormatter.Format(bookingCorrection, 2, CancellationToken.None);
+                if (booking.Contains("a table for 5") || booking.Contains("actually") ||
+                    System.Text.RegularExpressions.Regex.Matches(booking, @"(?m)^[-•] ").Count != 3 ||
+                    !System.Text.RegularExpressions.Regex.IsMatch(booking, @"(?im)^[-•] .+two tables[^\r\n]+one for 5 and one for 7") ||
+                    (!LocalFormatter.PreservesWords(correctedBooking, booking) && LocalFormatter.ValidateUnnumberedList(correctedBooking, booking) != booking))
+                {
+                    Console.Error.WriteLine("Unexpected booking correction: " + booking);
+                    return 48;
+                }
+                return 0;
             }
             catch (Exception error) { Console.Error.WriteLine(error.Message); return 49; }
         }
@@ -604,8 +653,7 @@ namespace SpeechRestruct
         private readonly bool smoke;
         private readonly Whisper whisper = new Whisper(Application.StartupPath);
         private Microphone microphone;
-        private DraftTranscription liveDraft;
-        private LiveDictation live;
+        private LocalFormatter.ModelSession recordingEditor;
         private CancellationTokenSource inference;
         private Task inferenceTask;
         private WindowsInput keyboard;
@@ -622,28 +670,6 @@ namespace SpeechRestruct
         private int microphoneLevel, peakLevel;
         private DictationHistory history;
 
-        private sealed class LiveDictation
-        {
-            public FormatterProfile Model;
-            public LocalFormatter.ModelSession Editor;
-            public string Raw = "", Edited = "", CheckedSnapshot, PendingRaw;
-            public bool InsertionStopped;
-            public DateTime NextFocusCheck;
-            public Task<string> PendingEdit;
-            public CancellationTokenSource Cancellation = new CancellationTokenSource();
-
-            public void Stop()
-            {
-                Cancellation.Cancel();
-                if (Editor != null) Editor.Dispose();
-                if (PendingEdit == null) Cancellation.Dispose();
-                else PendingEdit.ContinueWith(task =>
-                {
-                    if (task.IsFaulted) { var observed = task.Exception; }
-                    Cancellation.Dispose();
-                }, TaskScheduler.Default);
-            }
-        }
         private PersonalDictionary dictionary;
         private DictionarySnapshot sessionDictionary;
         private string microphoneKey = "";
@@ -817,18 +843,10 @@ namespace SpeechRestruct
                         Volatile.Write(ref microphoneLevel, microphone.Level);
                         if (microphone.Level > peakLevel) peakLevel = microphone.Level;
                         // A quick tap can be part of the hands-free shortcut. Warm the model once dictation starts.
-                        if (live != null && live.Editor == null && live.Model.BundledRuntime &&
+                        if (recording && recordingEditor == null && formatterProfile.BundledRuntime &&
                             (handsFree || microphone.Length >= 6400))
-                            live.Editor = new LocalFormatter.ModelSession(live.Model);
+                            recordingEditor = new LocalFormatter.ModelSession(formatterProfile);
                         if (microphone.AtLimit) StopRecording(false);
-                        else if (liveDraft != null)
-                        {
-                            bool wasStarted = liveDraft.Started;
-                            UpdateLiveDictation(liveDraft.Latest);
-                            liveDraft.Advance(microphone.Length, microphone.ReadRange);
-                            if (!wasStarted && liveDraft.Started)
-                                SetStatus("Listening · transcribing the first part locally…", "●  Listening");
-                        }
                     }
                     catch (InvalidOperationException) { StopRecording(false, captureInterrupted: true); }
                 }
@@ -1662,12 +1680,11 @@ namespace SpeechRestruct
                     if (input == null)
                         throw new InvalidOperationException("Selected microphone is disconnected. Choose an input in Microphone.");
                     microphone = new Microphone(input.Index);
-                    liveDraft = new DraftTranscription(whisper, asking ? null : sessionDictionary.Prompt);
+                    recordingEditor = null;
                     sessionMode = selectedMode;
                     peakLevel = 0;
                     Volatile.Write(ref microphoneLevel, 0);
                     destination = focus != null && focus.CaptureField() ? focus : null;
-                    live = new LiveDictation { Model = formatterProfile, InsertionStopped = destination == null };
                     cancelled = false;
                     recording = true;
                     keyboard.CanCancel = true;
@@ -1676,11 +1693,9 @@ namespace SpeechRestruct
                 catch (InvalidOperationException e)
                 {
                     if (microphone != null) microphone.Dispose();
-                    if (liveDraft != null) liveDraft.Dispose();
                     microphone = null;
-                    liveDraft = null;
-                    if (live != null) live.Stop();
-                    live = null;
+                    if (recordingEditor != null) recordingEditor.Dispose();
+                    recordingEditor = null;
                     handsFree = false;
                     SetStatus(e.Message, "Microphone unavailable");
                 }
@@ -1710,77 +1725,6 @@ namespace SpeechRestruct
                 handsFree = false;
                 SetStatus("Could not open the default microphone.", "Microphone unavailable");
             }
-        }
-
-        private void UpdateLiveDictation(string snapshot)
-        {
-            if (live.InsertionStopped) return;
-            if (DateTime.UtcNow >= live.NextFocusCheck)
-            {
-                live.NextFocusCheck = DateTime.UtcNow.AddMilliseconds(200);
-                if (!destination.CanInsert())
-                {
-                    live.InsertionStopped = true;
-                    live.Cancellation.Cancel();
-                    return;
-                }
-            }
-            if (live.PendingEdit != null)
-            {
-                if (!live.PendingEdit.IsCompleted) return;
-                if (live.PendingEdit.Status == TaskStatus.RanToCompletion)
-                {
-                    string edited = live.PendingEdit.Result;
-                    if (edited.Length > 0)
-                    {
-                        if (snapshot == null || (!destination.SupportsDirectInsertion && WindowsInput.ModifiersDown)) return;
-                        string unused;
-                        if (!LocalFormatter.TryUnsentText(
-                            LocalFormatter.ApplySpokenRevisions(sessionDictionary.Apply(snapshot)),
-                            live.Raw + " " + live.PendingRaw, out unused))
-                        {
-                            live.PendingEdit = null;
-                            if (live.Raw.Length != 0) live.InsertionStopped = true;
-                            return;
-                        }
-                        string addition = LocalFormatter.FollowingText(live.Edited, edited);
-                        bool inserted = destination.SupportsDirectInsertion
-                            ? destination.TryInsertDirect(addition) : PasteEdited(destination, addition);
-                        if (!inserted) live.InsertionStopped = true;
-                        else
-                        {
-                            live.Raw = (live.Raw + " " + live.PendingRaw).Trim();
-                            live.Edited += addition;
-                            SetStatus("Listening · edited text sent.", "●  Listening");
-                        }
-                    }
-                }
-                else if (live.PendingEdit.IsFaulted)
-                {
-                    var observed = live.PendingEdit.Exception;
-                    SetStatus("Listening · will retry formatting after recording.", "●  Listening");
-                }
-                live.PendingEdit = null;
-            }
-            if (live.InsertionStopped || snapshot == null || snapshot == live.CheckedSnapshot) return;
-            live.CheckedSnapshot = snapshot;
-            string rest;
-            string draft = LocalFormatter.ApplySpokenRevisions(sessionDictionary.Apply(snapshot));
-            if (!LocalFormatter.TryUnsentText(draft, live.Raw, out rest))
-            {
-                live.InsertionStopped = true;
-                return;
-            }
-            string chunk = LocalFormatter.StableOpening(rest);
-            if (chunk.Length == 0) return;
-            live.PendingRaw = chunk;
-            string preceding = live.Edited;
-            var model = live.Model;
-            var editor = live.Editor;
-            var token = live.Cancellation.Token;
-            int mode = sessionMode;
-            SetStatus("Listening · formatting locally…", "●  Listening");
-            live.PendingEdit = Task.Run(() => LocalFormatter.FormatLong(chunk, mode, token, model, preceding, editor), token);
         }
 
         private void StopRecording(bool discard, bool captureInterrupted = false)
@@ -1818,18 +1762,15 @@ namespace SpeechRestruct
                     pcm = microphone.BufferedAudio();
                 }
                 finally { microphone.Dispose(); microphone = null; }
-                var draft = liveDraft;
-                liveDraft = null;
-                var stream = live;
-                live = null;
+                var editor = recordingEditor;
+                recordingEditor = null;
                 if (discard)
                 {
-                    if (stream != null) stream.Stop();
-                    if (draft != null) draft.Dispose();
+                    if (editor != null) editor.Dispose();
                     FinishPipeline("", null, true);
                     return;
                 }
-                BeginPipeline(pcm, null, draft, stream, captureInterrupted);
+                BeginPipeline(pcm, null, editor, captureInterrupted);
                 return;
             }
             if (discard) engine.RecognizeAsyncCancel();
@@ -1866,7 +1807,7 @@ namespace SpeechRestruct
             }));
         }
 
-        private void BeginPipeline(byte[] pcm, string rawText, DraftTranscription draft = null, LiveDictation stream = null,
+        private void BeginPipeline(byte[] pcm, string rawText, LocalFormatter.ModelSession editor = null,
             bool captureInterrupted = false)
         {
             completing = true;
@@ -1874,19 +1815,19 @@ namespace SpeechRestruct
             inference = cancellation;
             int mode = sessionMode;
             var vocabulary = sessionDictionary;
-            var localModel = stream == null ? formatterProfile : stream.Model;
+            var localModel = formatterProfile;
             bool ask = asking;
-            bool destinationLost = stream != null && (destination == null || !destination.CanInsert());
+            bool destinationLost = !ask && (destination == null || !destination.CanInsert());
             SetStatus(pcm == null ? "Formatting transcript…" : "Transcribing locally…", "Processing…");
             inferenceTask = Task.Run(delegate
             {
-                string raw = rawText ?? "", result = stream == null ? "" : stream.Edited;
+                string raw = rawText ?? "", result = "";
                 string notice = captureInterrupted ? "Microphone stopped. Any captured speech is in History." : null;
                 string toInsert = "";
                 try
                 {
                     if (pcm != null && pcm.Length > 0)
-                        raw = whisper.TranscribeWithRetry(pcm, cancellation.Token, ask ? null : vocabulary.Prompt, draft);
+                        raw = whisper.TranscribeWithRetry(pcm, cancellation.Token, ask ? null : vocabulary.Prompt, null);
                     if (ask)
                     {
                         if (captureInterrupted) notice = "The microphone stopped. Please try asking again.";
@@ -1898,45 +1839,17 @@ namespace SpeechRestruct
                                 if (askWindow != null) askWindow.SetWaiting("Waiting for the local model…");
                                 SetStatus("Waiting for the local model…", "Processing…");
                             }));
-                            result = LocalFormatter.Ask(raw.Trim(), localModel, cancellation.Token, stream == null ? null : stream.Editor);
+                            result = LocalFormatter.Ask(raw.Trim(), localModel, cancellation.Token, editor);
                         }
                     }
                     else
                     {
-                        raw = LocalFormatter.ApplySpokenRevisions(vocabulary.Apply(raw));
-                        var remaining = raw;
-                        bool aligned = stream == null || LocalFormatter.TryUnsentText(raw, stream.Raw, out remaining);
+                        raw = vocabulary.Apply(raw);
                         if (!string.IsNullOrWhiteSpace(raw))
                         {
                             if (!quitting) floating.BeginInvoke(new Action(delegate { SetStatus("Restructuring with the local model…", "Processing…"); }));
-                            if (aligned)
-                            {
-                                string waiting = "";
-                                string afterWaiting;
-                                if (stream != null && stream.PendingEdit != null &&
-                                    LocalFormatter.TryUnsentText(remaining, stream.PendingRaw, out afterWaiting))
-                                {
-                                    if (stream.PendingEdit.Status == TaskStatus.RanToCompletion)
-                                    {
-                                        waiting = stream.PendingEdit.Result;
-                                        if (waiting.Length != 0) remaining = afterWaiting;
-                                    }
-                                }
-                                StopLiveEdit(stream);
-                                string context = result + LocalFormatter.FollowingText(result, waiting);
-                                string tail = remaining.Length == 0 ? "" :
-                                    LocalFormatter.FormatLong(remaining, mode, cancellation.Token, localModel, context,
-                                        stream == null ? null : stream.Editor);
-                                string addition = LocalFormatter.FollowingText(result, waiting) + LocalFormatter.FollowingText(context, tail);
-                                result += addition;
-                                if (!captureInterrupted && !destinationLost && (stream == null || !stream.InsertionStopped)) toInsert = addition;
-                            }
-                            else
-                            {
-                                StopLiveEdit(stream);
-                                result = LocalFormatter.FormatLong(raw, mode, cancellation.Token, localModel, session: stream.Editor);
-                                notice = "Earlier text changed. The full edited version is in history.";
-                            }
+                            result = LocalFormatter.FormatLong(raw, mode, cancellation.Token, localModel, session: editor);
+                            if (!captureInterrupted && !destinationLost) toInsert = result;
                         }
                     }
                 }
@@ -1949,8 +1862,7 @@ namespace SpeechRestruct
                 }
                 finally
                 {
-                    if (draft != null) draft.Dispose();
-                    if (stream != null) stream.Stop();
+                    if (editor != null) editor.Dispose();
                 }
                 if (!ask && captureInterrupted && string.IsNullOrWhiteSpace(result))
                     notice = "Microphone stopped before speech could be recovered.";
@@ -1963,15 +1875,6 @@ namespace SpeechRestruct
                     FinishPipeline(result, notice, discard, toInsert);
                 }));
             });
-        }
-
-        private static void StopLiveEdit(LiveDictation stream)
-        {
-            if (stream == null) return;
-            stream.Cancellation.Cancel();
-            if (stream.PendingEdit == null) return;
-            try { stream.PendingEdit.Wait(); }
-            catch (AggregateException) { }
         }
 
         private void FinishPipeline(string text, string notice, bool discard, string toInsert = "")
@@ -2100,8 +2003,7 @@ namespace SpeechRestruct
             RestoreClipboard();
             if (keyboard != null) keyboard.Dispose();
             if (microphone != null) microphone.Dispose();
-            if (liveDraft != null) liveDraft.Dispose();
-            if (live != null) live.Stop();
+            if (recordingEditor != null) recordingEditor.Dispose();
             if (inference != null)
             {
                 var active = inference;

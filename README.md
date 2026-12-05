@@ -37,19 +37,25 @@ Open **Dictionary** to add a name or term. If SpeechRestruct repeatedly hears it
 
 Open **Microphone** to choose an input or use the Windows default. Select **Test microphone** for a short live level check. The check discards the audio without transcribing it. If a chosen input is unplugged, reconnect it or select another one.
 
-After roughly ten seconds, SpeechRestruct starts transcribing in the background with a three-second overlap between audio chunks. It can send complete edited sentences to the active field while you continue speaking. Hands-free dictation works best for live insertion across apps. Fields that require a paste shortcut receive the text after you release Ctrl + Win. Explicit lists and the unfinished end of a sentence wait for more context.
-
-If the same words could match more than one overlap, SpeechRestruct reprocesses the recording. If the new transcript would change text already sent, or the active field changes, open History for the complete edited version. Each recording has a five-minute limit. Raw speech text stays in memory and only edited text is sent or saved.
+SpeechRestruct records the complete utterance without transcribing or restructuring partial chunks. When you release Ctrl + Win, it transcribes the full recording locally, applies your dictionary, then sends the complete transcript to the selected local model in one restructuring pass when it fits the model context. Very long transcripts are split into context-sized pieces. Only the finished edited text is inserted into the field that was focused when dictation began; raw speech stays in memory and is not saved. Each recording has a five-minute limit.
 
 The RAM bar overlays SpeechRestruct and its own model workers on top of total system RAM usage. The overlay is green below 25%, orange from 25% through 50%, and red above 50% of total RAM. When a custom model is estimated to need more than 75% of total RAM, the app suggests the recommended model. Estimates use available model size information, so some local servers cannot provide one.
 
-**Start at Windows sign-in** is enabled on first launch. Turn it off in settings to remove the sign-in entry. The bundled editor starts loading while you record and stays available through processing. The speech engine loads when there is audio to transcribe. Both release their model memory when processing finishes. Uninstall SpeechRestruct from Windows Settings. It retains the local dictionary and history so an upgrade or reinstall can recover them.
+**Start at Windows sign-in** is enabled on first launch. Turn it off in settings to remove the sign-in entry. The bundled editor starts loading while you record and stays available while the full recording is transcribed and edited. The speech engine loads for transcription after recording ends. Both release their model memory when processing finishes. Uninstall SpeechRestruct from Windows Settings. It retains the local dictionary and history so an upgrade or reinstall can recover them.
 
 ## Ask AI
 
 Hover over the speech bubble to reveal the round up-arrow. Move onto the arrow to open the menu, then choose **Ask AI (current model)**. You can also click the arrow or right-click the bubble to open the menu. Speak your question and click **Stop and ask** or press **Ctrl + Win**. The currently selected local model answers in a small window. Close it with **X** or **Esc**. The question and answer stay out of dictation history, and the app keeps the answer in the window until you close it.
 
 ## Build and release
+
+Dictation uses the local model's edited response directly. The model chooses the layout and resolves spoken corrections. Its output is accepted without content validation. Failed model requests can still retry and use built-in cleanup.
+
+Restruct-Sure uses short editing instructions and five demonstration messages for corrections, questions, and lists. The complete transcript, including correction cues, reaches the model after dictionary replacements. The bundled server and OpenAI-compatible providers receive chat messages; Ollama uses its chat endpoint for this mode. Clean up and Ask AI keep their separate instructions.
+
+See [the iteration study](tests/ITERATION_REPORT.md) for measured results and known failures. Common generated-case checks improved, but complex correction handling remains unreliable; the study does not establish an improved full V3 semantic score. The study tests text editing, not microphone transcription.
+
+Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-FormatterTests.ps1` for the independent development cases and validation checks. This requires the local runtime and bundled model. Test artifacts go under the ignored `.local` directory. Freeze source hashes, prompts and model weights before evaluating a new held-out benchmark. Pass only its raw transcript to the formatter and score the output separately.
 
 Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\native\Build.ps1` on Windows. To build setup, place the release's `Whisper` and `LocalAI` folders beside `SpeechRestruct.exe`, put the official signed `VC_redist.x64.exe` in `Prerequisites`, and compile `native\SpeechRestruct.iss` with Inno Setup 6.7.3. Keep the bundled model and runtime notices.
 

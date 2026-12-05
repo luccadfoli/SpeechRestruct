@@ -6,7 +6,7 @@ The release is a 64-bit Windows Forms application built against .NET Framework 4
 
 1. The global shortcut captures the focused field. Windows microphone audio stays in memory. Long dictations can start overlapping Whisper jobs while the user speaks.
 2. Whisper Small English receives audio through a local process pipe. If draft chunks disagree at a boundary, SpeechRestruct transcribes the complete capture again.
-3. The selected formatter receives the raw transcript over loopback. The default starts the bundled llama.cpp runtime with Qwen2.5 1.5B Instruct. A user GGUF uses the same runtime without copying the file. External Ollama and OpenAI-compatible servers use their own local endpoints. A word-order check rejects edits that change the dictation. Raw text is excluded from paste and history.
+3. After recording stops, the selected formatter receives the complete transcript over loopback, with dictionary replacements applied. Restruct-Sure uses editing instructions and five demonstration messages from `native/DictationInstructions.cs`. Qwen chooses the edited text and layout; content is not rejected by word-order checks. The default starts the bundled llama.cpp runtime with Qwen2.5 1.5B Instruct. A user GGUF uses the same runtime without copying the file. External Ollama and OpenAI-compatible servers use their own local chat endpoints. Raw text is excluded from paste and history. Text above the formatter's 6,000-character window is split; the runtime context is 4,096 tokens.
 4. Paste checks the destination and excludes password fields. If focus changes or insertion fails, the edited result is available in history.
 
 ## Local state

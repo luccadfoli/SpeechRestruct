@@ -18,6 +18,8 @@ $options = @(
     (Join-Path $PSScriptRoot 'Native.cs'),
     (Join-Path $PSScriptRoot 'Whisper.cs'),
     (Join-Path $PSScriptRoot 'LocalFormatter.cs'),
+    (Join-Path $PSScriptRoot 'DictationInstructions.cs'),
+    (Join-Path $PSScriptRoot 'EditingPlan.cs'),
     (Join-Path $PSScriptRoot 'DictationHistory.cs'),
     (Join-Path $PSScriptRoot 'PersonalDictionary.cs'),
     (Join-Path $PSScriptRoot 'DevicePreferences.cs'),

@@ -17,3 +17,7 @@ ggml-*.bin
 
 # Local archives from earlier builds and tests.
 /.local/
+
+# Python evaluation script caches.
+__pycache__/
+*.pyc
