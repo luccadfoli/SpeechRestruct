@@ -27,6 +27,27 @@ import Darwin
     @Published var canRetry = false
     let engine = LocalEngine()
     let mic = MicrophoneCapture()
+    lazy var chats = ChatModel(app: self)
+    private var chatWindow: NSWindow?
+    func openChat() {
+        if chatWindow == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: ChatView(model: chats)))
+            window.title = "Chat with AI"; window.setContentSize(NSSize(width: 920, height: 640))
+            window.delegate = chats
+            window.styleMask = [.titled, .closable, .miniaturizable, .resizable]; window.isReleasedWhenClosed = false
+            window.center(); chatWindow = window
+        }
+        chatWindow?.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true)
+    }
+    func openWebsite() {
+        guard let url = URL(string: "https://luccadfoli.github.io/SpeechRestruct/") else { return }
+        NSWorkspace.shared.open(url)
+    }
+    func deleteDictation(_ id: UUID) {
+        let backup = history
+        do { history.removeAll { $0.id == id }; try HistoryStore.save(history); if selected == id { selected = nil } }
+        catch { history = backup; status = "Could not delete dictation: " + error.localizedDescription }
+    }
     private var destination: TextDestination?
     private var asking = false
     private var warmup: Task<Void, Never>?
@@ -70,6 +91,7 @@ import Darwin
         } else if !pressed && chord { chord = false; if recording && !handsFree { stop() } }
     }
     func begin(ask: Bool = false) {
+        guard !chats.active else { status = "Finish your AI chat first."; return }
         guard configured else { showSettings?(); status = "Choose your local model to finish setup."; return }
         guard !recording && !busy else { return }
         guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else { status = "Enable microphone access in Privacy & Security."; showSettings?(); return }
@@ -107,7 +129,7 @@ import Darwin
                 self.retryTranscript = nil; self.retryOptions = nil; self.canRetry = false
                 if ask { self.answer = result; self.showSettings?(); self.status = "Answer ready" }
                 else {
-                    self.history.insert(HistoryEntry(text: result), at: 0); self.history = Array(self.history.prefix(50))
+                    self.history.insert(HistoryEntry(text: result), at: 0); self.history = Array(self.history.prefix(100))
                     let pasted = target?.paste(result) ?? false
                     self.status = pasted ? "Sent to your text field" : "Saved in History. Focus changed or this field cannot receive dictation."
                     do { try HistoryStore.save(self.history) } catch { self.status += " History could not be saved: \(error.localizedDescription)" }
@@ -133,7 +155,7 @@ import Darwin
                 try Task.checkCancellation(); await engine.stop()
                 if retryAsk { answer = result }
                 else {
-                    history.insert(HistoryEntry(text: result), at: 0); history = Array(history.prefix(50))
+                    history.insert(HistoryEntry(text: result), at: 0); history = Array(history.prefix(100))
                     status = retryTarget?.paste(result) == true ? "Sent to your text field" : "Edited text is in History."
                     try HistoryStore.save(history)
                 }
@@ -170,7 +192,8 @@ import Darwin
         ramShare = min(1, Double(usage.ru_maxrss)/Double(total))
     }
     func quit() {
+        chats.stop()
         cancel()
-        Task { await engine.stop(); NSApplication.shared.terminate(nil) }
+        Task { await engine.stop(); await chats.engine.stop(); NSApplication.shared.terminate(nil) }
     }
 }

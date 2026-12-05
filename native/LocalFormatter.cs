@@ -384,6 +384,24 @@ namespace SpeechRestruct
             bool dictationExamples = false)
         {
             var messages = DictationInstructions.Messages(system, prompt, dictationExamples);
+            return GenerateMessages(profile, messages, cancellation, dictationExamples, system, prompt);
+        }
+
+        internal static string Chat(IEnumerable<ChatMessage> conversation, FormatterProfile profile, CancellationToken cancellation)
+        {
+            bool shortened;
+            var messages = ChatHistory.Context(conversation, out shortened);
+            using (var connection = OpenModel(profile, cancellation))
+            {
+                var answer = GenerateMessages(connection.Profile, messages, cancellation, true, "", "", true);
+                if (string.IsNullOrWhiteSpace(answer)) throw new InvalidOperationException("The model returned no answer. You can retry this message.");
+                return answer;
+            }
+        }
+
+        private static string GenerateMessages(FormatterProfile profile, object messages, CancellationToken cancellation,
+            bool dictationExamples, string system, string prompt, bool chatMode = false)
+        {
             if (profile.OpenAiCompatible)
             {
                 var body = new Dictionary<string, object> {
@@ -396,7 +414,8 @@ namespace SpeechRestruct
                 object message;
                 if (choice == null || !choice.TryGetValue("message", out message)) return "";
                 var content = message as Dictionary<string, object>;
-                return content == null ? "" : Read(content, "content").Trim();
+                var answer = content == null ? "" : Read(content, "content").Trim();
+                return chatMode && Read(choice, "finish_reason") == "length" ? answer + "\n\n[Reply reached the length limit. You can ask me to continue.]" : answer;
             }
             var options = new Dictionary<string, object> { { "temperature", 0 }, { "num_predict", 1400 } };
             if (dictationExamples)
@@ -409,7 +428,8 @@ namespace SpeechRestruct
                 object message;
                 if (!chat.TryGetValue("message", out message)) return "";
                 var content = message as Dictionary<string, object>;
-                return content == null ? "" : Read(content, "content").Trim();
+                var answer = content == null ? "" : Read(content, "content").Trim();
+                return chatMode && Read(chat, "done_reason") == "length" ? answer + "\n\n[Reply reached the length limit. You can ask me to continue.]" : answer;
             }
             var output = Call(profile, "/api/generate", new
             {

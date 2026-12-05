@@ -72,14 +72,18 @@ actor LocalEngine {
         stop(); throw AppFailure(message: "The local model took too long to load.")
     }
 
-    func transcribe(_ wave: Data) throws -> String {
-        let process = Process(), input = Pipe(), output = Pipe()
+    func transcribe(_ wave: Data) async throws -> String {
+        let process = Process()
+        return try await withTaskCancellationHandler(operation: {
+        try Task.checkCancellation()
+        let input = Pipe(), output = Pipe()
         process.executableURL = resources.appendingPathComponent("Runtime/whisper-cli")
         let model = resources.appendingPathComponent("Models/whisper-small.en.bin")
         guard FileManager.default.fileExists(atPath: model.path) else { throw AppFailure(message: "The speech model is missing. Install the full Mac download.") }
         process.arguments = ["-m", model.path, "-f", "-", "-l", "en", "-nt", "-np", "-ng"]
         process.standardInput = input; process.standardOutput = output; process.standardError = FileHandle.nullDevice
         try process.run()
+        if Task.isCancelled && process.isRunning { process.terminate() }
         WorkerRegistry.shared.add(process)
         defer { WorkerRegistry.shared.remove(process) }
         // Drain stdout concurrently so a long transcript cannot fill the pipe.
@@ -87,10 +91,12 @@ actor LocalEngine {
         group.enter()
         DispatchQueue.global().async { box.data = output.fileHandleForReading.readDataToEndOfFile(); group.leave() }
         do { try input.fileHandleForWriting.write(contentsOf: wave); try input.fileHandleForWriting.close() }
-        catch { process.terminate(); process.waitUntilExit(); group.wait(); throw error }
+        catch { if process.isRunning { process.terminate() }; process.waitUntilExit(); group.wait(); throw error }
         process.waitUntilExit(); group.wait()
+        try Task.checkCancellation()
         guard process.terminationStatus == 0 else { throw AppFailure(message: "Speech recognition failed. Your recording has not been pasted.") }
         return String(data: box.data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        }, onCancel: { if process.isRunning { process.terminate() } })
     }
 
     func edit(_ input: String, options: LocalOptions, mode: Int, asking: Bool, preceding: String = "") async throws -> String {
@@ -123,6 +129,16 @@ actor LocalEngine {
             }
         }
         messages.append(["role": "user", "content": asking ? input : jsonString(input)])
+        return try await requestMessages(messages, options: options)
+    }
+
+    func chat(_ messages: [[String: String]], options: LocalOptions) async throws -> String {
+        try Task.checkCancellation()
+        try await warm(options)
+        return try await requestMessages(messages, options: options, chat: true)
+    }
+
+    private func requestMessages(_ messages: [[String: String]], options: LocalOptions, chat: Bool = false) async throws -> String {
         let bundled = options.provider == "recommended" || options.provider == "gguf"
         let endpoint: URL
         if bundled {
@@ -142,14 +158,16 @@ actor LocalEngine {
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw AppFailure(message: "The local AI request failed. Check its server address and exact model ID.") }
         let reply = try JSONSerialization.jsonObject(with: data) as! [String: Any]
         let text: String?
-        if ollama { text = (reply["message"] as? [String: Any])?["content"] as? String }
+        var truncated = false
+        if ollama { text = (reply["message"] as? [String: Any])?["content"] as? String; truncated = reply["done_reason"] as? String == "length" }
         else {
             let choice = (reply["choices"] as? [[String: Any]])?.first
-            guard choice?["finish_reason"] as? String != "length" else { throw AppFailure(message: "The response was cut short. Try a shorter dictation.") }
+            truncated = choice?["finish_reason"] as? String == "length"
+            guard chat || choice?["finish_reason"] as? String != "length" else { throw AppFailure(message: "The response was cut short. Try a shorter dictation.") }
             text = (choice?["message"] as? [String: Any])?["content"] as? String
         }
         guard let result = text?.trimmingCharacters(in: .whitespacesAndNewlines), !result.isEmpty else { throw AppFailure(message: "The local model returned no text.") }
-        return result
+        return chat && truncated ? result + "\n\n[Reply reached the length limit. You can ask me to continue.]" : result
     }
 
     private func jsonString(_ value: String) -> String {

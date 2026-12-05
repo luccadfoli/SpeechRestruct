@@ -1,4 +1,7 @@
-#define AppVersion "0.10.0"
+#define AppVersion "0.11.0"
+#ifndef AppBinary
+  #define AppBinary "..\SpeechRestruct.exe"
+#endif
 #ifdef WorkflowTest
   #define InstallName "SpeechRestruct Installer Test"
   #define InstallId "SpeechRestruct.InstallerTest"
@@ -37,7 +40,7 @@ AppMutex=Local\SpeechRestruct.Desktop
 #endif
 
 [Files]
-Source: "..\SpeechRestruct.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#AppBinary}"; DestDir: "{app}"; DestName: "SpeechRestruct.exe"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\THIRD-PARTY.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\Whisper\*.dll"; DestDir: "{app}\Whisper"; Flags: ignoreversion

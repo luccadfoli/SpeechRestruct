@@ -4,11 +4,12 @@ import ServiceManagement
 
 struct MainView: View {
     @ObservedObject var model: AppModel
+    @State private var deletingDictation: UUID?
     var body: some View {
         NavigationSplitView {
             VStack(alignment: .leading) {
-                Text("History").font(.title2).padding(.horizontal)
-                Text("\(model.history.count) / 50 saved").foregroundColor(.secondary).padding(.horizontal)
+                Text("Dictations").font(.title2).padding(.horizontal)
+                Text("\(model.history.count) / 100 saved").foregroundColor(.secondary).padding(.horizontal)
                 List(model.history, selection: $model.selected) { entry in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(entry.title).lineLimit(1)
@@ -23,7 +24,10 @@ struct MainView: View {
                     Button("Back to main") { model.selected = nil }
                     Text(entry.created, style: .date).foregroundColor(.secondary)
                     ScrollView { Text(entry.text).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
-                    Button("Copy") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(entry.text, forType: .string) }
+                    HStack {
+                        Button("Copy") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(entry.text, forType: .string) }
+                        Button("Delete") { deletingDictation = entry.id }
+                    }
                 }.padding(28)
             } else {
                 ScrollView {
@@ -63,12 +67,19 @@ struct MainView: View {
                         if model.busy { ProgressView().progressViewStyle(.linear) }
                         Text(model.status).textSelection(.enabled).foregroundColor(model.busy ? .blue : .secondary)
                         if model.canRetry && !model.busy { Button("Retry local AI") { model.retryFormatting() } }
+                        HStack {
+                            Button("Chat with AI") { model.openChat() }.buttonStyle(.borderedProminent)
+                            Button("Check for Updates") { model.openWebsite() }
+                        }
                         Label("Your voice stays on this computer.", systemImage: "checkmark.shield").foregroundColor(.mint)
                         Text("Click the floating control to open this window. Use the shortcut from a text field to dictate.").font(.caption).foregroundColor(.secondary)
                     }.padding(28).frame(maxWidth: 740, alignment: .leading)
                 }
             }
         }.frame(minWidth: 760, minHeight: 580).preferredColorScheme(.dark)
+        .confirmationDialog("Delete this dictation?", isPresented: Binding(get: { deletingDictation != nil }, set: { if !$0 { deletingDictation = nil } }), titleVisibility: .visible) {
+            Button("Delete", role: .destructive) { if let id = deletingDictation { model.deleteDictation(id) }; deletingDictation = nil }
+        }
         .sheet(isPresented: Binding(get: { model.answer != nil }, set: { if !$0 { model.answer = nil } })) {
             VStack(alignment: .leading, spacing: 20) {
                 HStack { Text("Ask AI").font(.title2); Spacer(); Button("Close") { model.answer = nil } }

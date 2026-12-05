@@ -1,8 +1,9 @@
+param([string]$OutputPath)
 $ErrorActionPreference = 'Stop'
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $automation = Join-Path $framework 'WPF'
 $speech = Join-Path $env:WINDIR 'Microsoft.NET\assembly\GAC_MSIL\System.Speech\v4.0_4.0.0.0__31bf3856ad364e35\System.Speech.dll'
-$output = Join-Path (Split-Path -Parent $PSScriptRoot) 'SpeechRestruct.exe'
+$output = if ($OutputPath) { [IO.Path]::GetFullPath($OutputPath) } else { Join-Path (Split-Path -Parent $PSScriptRoot) 'SpeechRestruct.exe' }
 $options = @(
     '/nologo', '/target:winexe', '/platform:anycpu', '/optimize+',
     "/win32icon:$(Join-Path $PSScriptRoot 'SpeechRestruct.ico')",
@@ -17,6 +18,9 @@ $options = @(
     (Join-Path $PSScriptRoot 'Program.cs'),
     (Join-Path $PSScriptRoot 'AssemblyInfo.cs'),
     (Join-Path $PSScriptRoot 'Native.cs'),
+    (Join-Path $PSScriptRoot 'DarkScrollbars.cs'),
+    (Join-Path $PSScriptRoot 'ChatHistory.cs'),
+    (Join-Path $PSScriptRoot 'ChatWindow.cs'),
     (Join-Path $PSScriptRoot 'Whisper.cs'),
     (Join-Path $PSScriptRoot 'LocalFormatter.cs'),
     (Join-Path $PSScriptRoot 'DictationInstructions.cs'),

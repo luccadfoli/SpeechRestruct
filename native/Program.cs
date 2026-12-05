@@ -419,11 +419,11 @@ namespace SpeechRestruct
             try
             {
                 var first = new DictationHistory(path);
-                for (int i = 1; i <= 55; i++) first.Add("Edited test entry " + i.ToString());
+                for (int i = 1; i <= 105; i++) first.Add("Edited test entry " + i.ToString());
                 var reopened = new DictationHistory(path);
                 reopened.Load();
-                if (reopened.Entries.Count != 50 || reopened.Latest != "Edited test entry 55" ||
-                    reopened.Entries[49].Text != "Edited test entry 6" ||
+                if (reopened.Entries.Count != 100 || reopened.Latest != "Edited test entry 105" ||
+                    reopened.Entries[99].Text != "Edited test entry 6" ||
                     System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(path)).Contains("Edited test entry"))
                     return 31;
                 var preview = new HistoryEntry { Text = "Sunday plans.\n- Pick up blueberries and oat milk.\n- Book the table." };
@@ -625,6 +625,7 @@ namespace SpeechRestruct
         private readonly BubbleMenuSurface menuSurface = new BubbleMenuSurface();
         private DateTime keepBubbleMenuUntil, keepArrowUntil;
         private AskAnswerWindow askWindow;
+        private ChatWindow chatWindow;
         private bool asking;
         private readonly CheckBox startup = new CheckBox(), warm = new CheckBox();
         private readonly CheckBox rememberPill = new CheckBox();
@@ -906,11 +907,11 @@ namespace SpeechRestruct
             settings.Controls.Add(homePage);
             settings.Controls.Add(historyPage);
 
-            sidebar.Controls.Add(NewLabel("History", 20, 27, 180, 30, 15, Foreground));
+            sidebar.Controls.Add(NewLabel("Dictations", 20, 27, 180, 30, 15, Foreground));
             historyCount.Bounds = new Rectangle(20, 62, 238, 23);
             historyCount.ForeColor = Muted;
             sidebar.Controls.Add(historyCount);
-            historyList.Bounds = new Rectangle(12, 96, 254, 440);
+            historyList.Bounds = new Rectangle(12, 96, 254, 400);
             historyList.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
             historyList.IntegralHeight = false;
             historyList.BorderStyle = BorderStyle.None;
@@ -936,6 +937,14 @@ namespace SpeechRestruct
             clear.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             clear.Click += delegate { ClearHistory(); };
             sidebar.Controls.Add(clear);
+            var updates = NewButton("Check for Updates", 148, 550, 110, 28);
+            updates.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            updates.Click += delegate { OpenWebsite(); };
+            sidebar.Controls.Add(updates);
+            var chat = NewButton("Chat with AI", 20, 508, 238, 32);
+            chat.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            chat.Click += delegate { OpenChat(); };
+            sidebar.Controls.Add(chat);
 
             homeContent.Controls.Add(NewLabel("SpeechRestruct", 28, 25, 435, 45, 23, Foreground));
             homeContent.Controls.Add(NewLabel("Hold Ctrl + Win to dictate", 30, 72, 524, 25, 12, Foreground));
@@ -1031,7 +1040,7 @@ namespace SpeechRestruct
             setup.Click += delegate { OpenFormatterSettings(); };
             var editDictionary = NewButton("Dictionary", 173, 556, 104, 28);
             editDictionary.Click += delegate { OpenInputSettings(false); };
-            var chooseMicrophone = NewButton("Microphone", 285, 556, 103, 28);
+            var chooseMicrophone = NewButton("Microphone", 285, 556, 120, 28);
             chooseMicrophone.Click += delegate { OpenInputSettings(true); };
             quitButton = NewButton("Quit", 485, 33, 73, 28);
             quitButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -1041,6 +1050,9 @@ namespace SpeechRestruct
             homeContent.Controls.Add(chooseMicrophone);
             homeContent.Controls.Add(quitButton);
             BuildHistoryPage();
+            DarkScrollbars.Attach(historyList);
+            DarkScrollbars.Attach(reader);
+            DarkScrollbars.Attach(homePage);
         }
 
         private void BuildHistoryPage()
@@ -1071,7 +1083,17 @@ namespace SpeechRestruct
             copy.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             copy.Click += delegate { CopyHistoryEntry(); };
             historyPage.Controls.Add(copy);
-            readerStatus.Bounds = new Rectangle(148, 503, 410, 25);
+            var delete = NewButton("Delete", 148, 496, 90, 34);
+            delete.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            delete.Click += delegate
+            {
+                if (openEntry == null || MessageBox.Show(settings, "Delete this dictation from saved history?", "Delete dictation",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                try { history.Delete(openEntry); ShowHome(); RefreshHistory(); }
+                catch (Exception error) { readerStatus.Text = "Could not delete: " + error.Message; }
+            };
+            historyPage.Controls.Add(delete);
+            readerStatus.Bounds = new Rectangle(250, 503, 308, 25);
             readerStatus.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             readerStatus.ForeColor = Muted;
             historyPage.Controls.Add(readerStatus);
@@ -1403,8 +1425,37 @@ namespace SpeechRestruct
             bubbleMenu.SetOverlayVisible(true);
         }
 
+        private void OpenWebsite()
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo("https://luccadfoli.github.io/SpeechRestruct/") { UseShellExecute = true });
+            }
+            catch { SetStatus("Could not open the SpeechRestruct website.", "Browser unavailable"); }
+        }
+
+        private void OpenChat()
+        {
+            if (chatWindow != null) { chatWindow.Show(); chatWindow.WindowState = FormWindowState.Normal; chatWindow.Activate(); return; }
+            if (recording || completing) { SetStatus("Finish dictation first, then open Chat with AI.", "Dictation active"); return; }
+            try
+            {
+                chatWindow = new ChatWindow(() => formatterProfile, delegate
+                {
+                    var input = InputDevice.Find(microphoneKey);
+                    if (input == null) throw new InvalidOperationException("Selected microphone is disconnected. Choose an input in Microphone.");
+                    return input.Index;
+                }, () => !recording && !completing, smoke ? null : Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SpeechRestruct", "chats.bin"));
+                chatWindow.FormClosed += delegate { chatWindow = null; };
+                chatWindow.Show();
+            }
+            catch (Exception error) { chatWindow = null; SetStatus("Chat could not open: " + error.Message, "Chat unavailable"); }
+        }
+
         private void StartAskAi()
         {
+            if (chatWindow != null && chatWindow.Busy) { ShowSettings(); SetStatus("Finish your AI chat first.", "Chat active"); return; }
             if (smoke || recording || completing || inputDialogOpen) return;
             if (askWindow != null) askWindow.Close();
             askWindow = new AskAnswerWindow(AskLabel);
@@ -1671,6 +1722,7 @@ namespace SpeechRestruct
 
         private void StartRecording(FocusTarget focus)
         {
+            if (chatWindow != null && chatWindow.Busy) { SetStatus("Finish your AI chat first.", "Chat active"); return; }
             sessionDictionary = dictionary.Snapshot();
             if (whisper.Available)
             {
@@ -2024,6 +2076,7 @@ namespace SpeechRestruct
             if ((recording || completing) && engine != null) engine.RecognizeAsyncCancel();
             ReleaseEngine();
             if (askWindow != null) askWindow.Close();
+            if (chatWindow != null) chatWindow.Close();
             bubbleMenu.Close();
             arrowWindow.Close();
             settings.Close();
@@ -2285,6 +2338,7 @@ namespace SpeechRestruct
                 response.DetectUrls = false;
                 response.AccessibleName = "Local AI answer";
                 response.Text = "Listening. Speak your question, then select Stop and ask.";
+                DarkScrollbars.Attach(response);
                 Controls.Add(response);
                 submit.Text = "Stop and ask";
                 submit.Bounds = new Rectangle(306, 223, 144, 32);

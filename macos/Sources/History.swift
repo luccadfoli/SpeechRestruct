@@ -28,11 +28,11 @@ enum HistoryStore {
         let url = directory.appendingPathComponent("history.enc")
         guard FileManager.default.fileExists(atPath: url.path) else { return [] }
         let box = try AES.GCM.SealedBox(combined: Data(contentsOf: url))
-        return Array(try JSONDecoder().decode([HistoryEntry].self, from: AES.GCM.open(box, using: key())).prefix(50))
+        return Array(try JSONDecoder().decode([HistoryEntry].self, from: AES.GCM.open(box, using: key())).prefix(100))
     }
     static func save(_ entries: [HistoryEntry]) throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        let data = try JSONEncoder().encode(Array(entries.prefix(50)))
+        let data = try JSONEncoder().encode(Array(entries.prefix(100)))
         guard let encrypted = try AES.GCM.seal(data, using: key()).combined else { throw AppFailure(message: "Could not encrypt history.") }
         try encrypted.write(to: directory.appendingPathComponent("history.enc"), options: .atomic)
     }

@@ -35,7 +35,7 @@ By default the indicator sits centered above the taskbar. Click to open the resi
 
 SpeechRestruct uses Whisper for speech-to-text and your chosen local model for editing. The app pastes only the edited result into the field that had focus when dictation started. It keeps the raw audio and raw transcript in memory. If the local model cannot edit the transcript after a retry, SpeechRestruct uses built-in cleanup for filler words, punctuation, spoken lists, and clock times. If focus changes or Windows blocks insertion, open the edited entry in **History** and click **Copy text**. Password fields are excluded.
 
-The sidebar shows the **50 most recent edited results**, with a short description and the opening words. Click an entry to read it, or choose **Back to main** to return to settings. Windows protects the history file for the current user. **Clear history** removes all saved entries.
+The sidebar shows the **100 most recent edited results**, with a short description and the opening words. Click an entry to read it, or choose **Back to main** to return to settings. Windows protects the history file for the current user. **Clear history** removes all saved entries.
 
 Open **Dictionary** to add a name or term. If SpeechRestruct repeatedly hears it wrong, fill in **Often heard as** to create a whole-word or phrase correction. The dictionary stays on this computer and is protected by Windows for the current user.
 
@@ -47,7 +47,37 @@ The RAM bar overlays SpeechRestruct and its own model workers on top of total sy
 
 **Start at Windows sign-in** is enabled on first launch. Turn it off in settings to remove the sign-in entry. The bundled editor starts loading while you record and stays available while the full recording is transcribed and edited. The speech engine loads for transcription after recording ends. Both release their model memory when processing finishes. Uninstall SpeechRestruct from Windows Settings. It retains the local dictionary and history so an upgrade or reinstall can recover them.
 
-## Ask AI
+## AI chats and separate histories
+
+Choose **Chat with AI** to type or speak to the currently selected local model.
+**Talk** records a message; **Stop & send** transcribes and sends it. This is a
+conversation, so the model answers rather than restructuring your message. Chat
+answers stay in the app and are never pasted into another application.
+
+The app keeps two separate histories:
+
+- **Dictations:** the latest **100 edited results**. Open an entry to copy it or
+  delete that individual result. Clear history affects dictations only.
+- **AI chats:** up to **100 conversations**, with individual **Pin**, **Rename**
+  and **Delete** controls. Pinned chats sort first and are protected from automatic
+  removal. At the limit, a new chat removes the least recently updated unpinned
+  conversation. If all 100 are pinned, unpin or delete one first.
+
+Chat history is encrypted separately from dictation history, using Windows user
+protection or AES-GCM with a Keychain key on Mac. Old dictations are never used as
+chat context. Conversations persist across app restarts. Only recent complete
+turns fit the selected model's context; older turns stay saved for reading, and
+the app indicates when the model cannot see the full conversation. Individual
+messages are limited to 3,000 characters. Use Stop to cancel, and Retry after a
+failed answer. Raw voice audio is not saved.
+
+Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\Run-ChatTests.ps1`
+for encrypted persistence, retention, pin protection, rename/delete, disk-failure
+rollback, context trimming and local-provider protocol checks. Add `-Model` to
+test a follow-up question with bundled Qwen. Mac changes require GitHub's macOS
+build and on-device checks.
+
+## Quick Ask AI
 
 Hover over the speech bubble to reveal the round up-arrow. Move onto the arrow to open the menu, then choose **Ask AI (current model)**. You can also click the arrow or right-click the bubble to open the menu. Speak your question and click **Stop and ask** or press **Ctrl + Win**. The currently selected local model answers in a small window. Close it with **X** or **Esc**. The question and answer stay out of dictation history, and the app keeps the answer in the window until you close it.
 

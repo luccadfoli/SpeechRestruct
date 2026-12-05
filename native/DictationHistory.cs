@@ -38,7 +38,7 @@ namespace SpeechRestruct
 
     internal sealed class DictationHistory
     {
-        public const int Capacity = 50;
+        public const int Capacity = 100;
         private readonly string path;
         private readonly List<HistoryEntry> items;
 
@@ -84,6 +84,15 @@ namespace SpeechRestruct
             items.Clear();
             try { Save(); }
             catch { items.AddRange(backup); throw; }
+        }
+
+        public void Delete(HistoryEntry entry)
+        {
+            int index = items.IndexOf(entry);
+            if (index < 0) return;
+            items.RemoveAt(index);
+            try { Save(); }
+            catch { items.Insert(index, entry); throw; }
         }
 
         private void Save()

@@ -24,7 +24,7 @@ Open **Local AI**. You can switch back to the included recommended model at any 
 - **LM Studio / OpenAI-compatible server:** load your model in the server app, start its local HTTP server and enter its exact model ID plus its base URL, typically `http://127.0.0.1:1234/v1`.
 - Click **Test model** before dictating. Only loopback HTTP endpoints are accepted; redirects and remote endpoints are rejected. Custom servers may differ in their chat templates, model quality and context limits.
 
-If editing fails after retry, the app retains the transcript only in memory and offers **Retry local AI**. Cancelling or quitting clears that pending transcript. The latest 50 edited results are encrypted with an AES-GCM key stored in the user's Keychain. Secure text fields are excluded from insertion. If focus changes, the result stays in History for copying.
+If editing fails after retry, the app retains the transcript only in memory and offers **Retry local AI**. Cancelling or quitting clears that pending transcript. The latest 100 edited results are encrypted with an AES-GCM key stored in the user's Keychain. Secure text fields are excluded from insertion. If focus changes, the result stays in History for copying.
 
 ## Build locally on a Mac
 
@@ -65,7 +65,8 @@ The release workflow uploads assets but does not silently replace an existing as
 - No early raw transcript appears; final text inserts into TextEdit and a browser field; focus changes and password fields prevent insertion.
 - Silence, unplugged microphone, long recordings and an unavailable custom model fail recoverably. The current capture limit is five minutes.
 - Lists, corrections, names and conditions preserve intent with the bundled Mac conversion.
-- History stops at 50, persists encrypted, and reopens after restart.
+- Dictation history stops at 100, supports individual deletion, persists encrypted, and reopens after restart.
+- Chat with AI opens a separate encrypted history of up to 100 conversations. Check typed/voice turns, follow-up context, pinning, renaming, individual deletion and pinned-chat protection at capacity.
 - Floating control opens settings, drags, remembers/resets position, and hides in full-screen apps.
 - Start-at-login works with macOS Login Items; closing settings keeps dictation available; Quit leaves no owned worker running.
 - Activity Monitor confirms model memory is reclaimed after processing.
