@@ -202,6 +202,41 @@ ARTICLES = [
 <p class="note">SpeechRestruct 0.11 is an independent open-source project. The bundled speech and language runtimes and model files have their own licenses; consult the repository notices before redistributing a build.</p>
 '''
     },
+    {
+        'slug': 'best-local-ai-dictation-app',
+        'title': 'Best Local AI Dictation App for Windows and Mac | SpeechRestruct',
+        'heading': 'Best local AI dictation app: private voice typing for Windows and Mac',
+        'description': 'Looking for a local AI dictation app or offline Wispr Flow alternative? Compare private speech-to-text, local language models, voice typing, RAM, and setup in this practical guide.',
+        'summary': 'How to choose an offline AI dictation tool that keeps speech processing on your computer.',
+        'body': '''
+<p class="lead">If you are searching for a local AI dictation app, offline voice typing, or a private alternative to cloud dictation, the important question is where your audio and transcript are processed. SpeechRestruct is an open-source desktop project for Windows and a Mac preview that runs speech recognition and text restructuring on your own computer.</p>
+<h2>What is local AI dictation?</h2>
+<p>Local AI dictation combines speech-to-text with a language model that makes the transcript readable. The microphone audio is recognized on the computer, then the local editor can add punctuation, remove accidental repetition, apply a spoken correction, and choose a sensible paragraph or list layout. This differs from ordinary voice typing, which often inserts a literal transcript with little editing.</p>
+<p>In the recommended SpeechRestruct setup, Whisper performs speech recognition and Qwen2.5 1.5B Instruct restructures the text locally. The bundled Windows installer includes the required runtime and model files, so a new user does not need a cloud account or a separate AI API key.</p>
+<h2>Why choose an offline voice typing app?</h2>
+<ul><li><strong>Privacy:</strong> your recording and transcript can stay on the computer instead of being sent to a remote AI service.</li><li><strong>Offline use:</strong> after installation, the recommended workflow does not require an internet connection to process dictation.</li><li><strong>Model choice:</strong> you can use the included model or configure a supported local GGUF, Ollama model, or OpenAI-compatible local server.</li><li><strong>Control:</strong> local RAM, model files, history, and startup behavior are visible settings rather than hidden service behavior.</li></ul>
+<p>Local processing is not automatically perfect or risk-free. A larger model can use more RAM, a small model can misunderstand a correction, and you should still review names, numbers, and confidential text before sending it.</p>
+<h2>SpeechRestruct compared with cloud dictation</h2>
+<div class="table-scroll"><table><caption>Local and cloud dictation trade-offs</caption><thead><tr><th>Question</th><th>Local AI dictation</th><th>Cloud dictation</th></tr></thead><tbody><tr><td>Where is audio processed?</td><td>On your computer, when using local models</td><td>Usually on the provider's servers</td></tr><tr><td>Does it work offline?</td><td>Yes, after models and runtimes are installed</td><td>Usually requires a connection</td></tr><tr><td>Who controls the model?</td><td>You can choose local weights and runtime</td><td>The provider controls model updates and availability</td></tr><tr><td>What is the main trade-off?</td><td>Disk space, RAM, setup, and local speed</td><td>Network dependence and service privacy policies</td></tr></tbody></table></div>
+<p>SpeechRestruct is an independent project, not an official Wispr Flow product and not a claim that local processing is better for every person. It is useful when keeping the workflow on-device matters more than having a managed cloud service.</p>
+<h2>How to use local AI dictation on Windows</h2>
+<ol><li>Download the current Windows installer from the <a href="../../#install">SpeechRestruct download page</a>.</li><li>Run the installer and choose the recommended Qwen2.5 1.5B Instruct model for the first test.</li><li>Choose a shortcut location and open SpeechRestruct.</li><li>Focus a normal text field, hold <kbd>Ctrl</kbd> + <kbd>Win</kbd>, and speak naturally.</li><li>Release the shortcut and wait for the complete recording to be transcribed and restructured.</li><li>Review the edited result before sending it.</li></ol>
+<p>The floating indicator shows when the tool is available. The app loads model workers on demand and releases them after processing. Its RAM meter helps you see the relationship between system memory and model usage. The Windows installer is unsigned in early releases, so obtain it from the project's GitHub release and keep Windows security protections enabled.</p>
+<h2>Is SpeechRestruct available on Mac?</h2>
+<p>Mac downloads are preview builds for Apple silicon and Intel Macs. The disk image contains the compiled application, local engines, and included models. Drag SpeechRestruct into Applications, enable microphone and Accessibility permissions, and test it in a normal text field. The Mac port still needs real-device validation and does not yet match every Windows feature.</p>
+<h2>What should you test in a local dictation tool?</h2>
+<p>Do not judge an AI dictation app only by punctuation. Test a normal paragraph, a clear task list, a spoken correction, a question, and a sentence with a name or number. Check whether the final result preserves meaning, not just whether it looks polished. A good local speech-to-text workflow should keep a correction such as “before eleven—actually, before ten thirty” as one final time rather than listing both alternatives.</p>
+<p>For longer recordings, expect a delay after you finish speaking. SpeechRestruct currently waits for the complete utterance so the editor can see later corrections and context. It does not continuously paste raw speech into your document. This makes the final result safer to review, but it is different from live word-by-word dictation.</p>
+<h2>Frequently asked questions about private AI dictation</h2>
+<h3>Is local speech-to-text really private?</h3><p>It can keep audio and text on your computer when the selected speech engine and editor use local model files. Verify any custom server configuration separately; a local-looking interface could still be configured to forward requests elsewhere.</p>
+<h3>Does local AI dictation need an API key?</h3><p>The bundled SpeechRestruct workflow does not need a cloud API key. Local servers such as Ollama or LM Studio have their own setup and model identifiers.</p>
+<h3>How much RAM does an offline AI dictation app use?</h3><p>It depends on the speech model, editor model, context size, quantization, and the other applications running. Start with the included model and watch the RAM indicator before choosing a larger model.</p>
+<h3>What is the best local AI model for dictation?</h3><p>There is no universal best model. Start with Qwen2.5 1.5B Instruct for a lightweight baseline, then compare another instruction-tuned local model on examples from your own workflow.</p>
+<h2>Start with SpeechRestruct</h2>
+<p>SpeechRestruct is a practical local AI dictation and private voice typing project for people who want to experiment with on-device speech recognition and text editing. <a href="../../#install">Download SpeechRestruct</a>, read the <a href="../offline-dictation-windows/">Windows guide</a>, or compare model choices in the <a href="../local-models-for-dictation/">local model guide</a>.</p>
+<p class="note">SpeechRestruct is independent open-source software. Whisper, llama.cpp, Qwen, and other components retain their own names and licenses. Review the repository notices before redistributing a build.</p>
+'''
+    },
 ]
 
 FAQ = [
