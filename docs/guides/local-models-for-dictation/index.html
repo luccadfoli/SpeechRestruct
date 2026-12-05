@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151c">
+  <title>Choosing a Local AI Model for Dictation: RAM and Setup | SpeechRestruct</title>
+  <meta name="description" content="Start with the included Qwen model, understand GGUF and local servers, and compare dictation quality, loading time, and memory before switching models.">
+  <link rel="canonical" href="https://luccadfoli.github.io/SpeechRestruct/guides/local-models-for-dictation/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SpeechRestruct">
+  <meta property="og:title" content="Choosing a Local AI Model for Dictation: RAM and Setup | SpeechRestruct">
+  <meta property="og:description" content="Start with the included Qwen model, understand GGUF and local servers, and compare dictation quality, loading time, and memory before switching models.">
+  <meta property="og:url" content="https://luccadfoli.github.io/SpeechRestruct/guides/local-models-for-dictation/">
+  <meta property="og:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <meta property="og:image:alt" content="SpeechRestruct desktop dictation settings">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Choosing a Local AI Model for Dictation: RAM and Setup | SpeechRestruct">
+  <meta name="twitter:description" content="Start with the included Qwen model, understand GGUF and local servers, and compare dictation quality, loading time, and memory before switching models.">
+  <meta name="twitter:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "name": "Choose a local model for dictation without guessing about RAM", "headline": "Choose a local model for dictation without guessing about RAM", "description": "Start with the included Qwen model, understand GGUF and local servers, and compare dictation quality, loading time, and memory before switching models.", "url": "https://luccadfoli.github.io/SpeechRestruct/guides/local-models-for-dictation/", "inLanguage": "en", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Lucca DF Oliveira", "url": "https://www.linkedin.com/in/lucca-df-oliveira"}, "isPartOf": {"@type": "WebSite", "name": "SpeechRestruct", "url": "https://luccadfoli.github.io/SpeechRestruct/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SpeechRestruct", "item": "https://luccadfoli.github.io/SpeechRestruct/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/"}, {"@type": "ListItem", "position": 3, "name": "Choose a local model for dictation without guessing about RAM", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/local-models-for-dictation/"}]}]}</script>
+  <link rel="icon" href="../../assets/icon.ico">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="../../"><img src="../../assets/icon.ico" alt="" width="32" height="32">SpeechRestruct</a>
+    <nav aria-label="Main navigation"><a href="../../#install">Download</a><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct">GitHub</a></nav>
+  </header>
+  <main class="shell reading" id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Guides</a> / Article</nav>
+    <article>
+      <header class="article-header"><p class="eyebrow">Local dictation · Practical guides</p><h1>Choose a local model for dictation without guessing about RAM</h1><p class="article-meta">By <a href="https://www.linkedin.com/in/lucca-df-oliveira">Lucca DF Oliveira</a> · Updated <time datetime="2026-12-05">5 December 2026</time></p></header>
+      <div class="article-body">
+<p class="lead">Start with the included Qwen2.5 1.5B Instruct model, then change the editor only when you know what problem you want to improve. A larger model can have different strengths, but size alone does not establish better dictation quality or acceptable latency on your computer.</p>
+<h2>There are two models in the pipeline</h2>
+<p>The speech model recognizes audio, while the editing model restructures the recognized text. Switching the editing model does not replace Whisper or fix every microphone and recognition problem. If the raw recognition of names is poor, inspect input levels and vocabulary support first. If the words are right but a correction or list is wrong, the editing model is the more relevant part to compare.</p>
+<p>The recommended installer includes both components and a local editing runtime. That makes it a useful baseline: it avoids a separate server setup and gives you a known configuration to return to. It is still important to review output, because the small bundled editor can miss complex reversals and conditions.</p>
+<h2>What is a GGUF model file?</h2>
+<p>A GGUF file contains model data in a format supported by local runtimes such as llama.cpp. Choose a chat or instruction-tuned language model that the bundled runtime can actually load. A base model, embedding model, or incompatible architecture may not behave like an editing assistant. The app's Test model step helps confirm a connection, but it is not a complete quality test.</p>
+<p>SpeechRestruct can read a selected GGUF in its existing location rather than copying another large file into the app. Keep the file there. If you move or delete it, select it again in Local AI. The recommended model remains a separate included option, so switching back does not require modifying the custom file.</p>
+<h2>Connect an existing local server</h2>
+<p>For Ollama, install a suitable model in Ollama, start the server, and enter the exact installed model ID in SpeechRestruct. For an OpenAI-compatible local server such as LM Studio, load the model in that application and use the server's local base address and exact ID. A typical address is a loopback URL on the same computer; it is not an OpenAI cloud API connection.</p>
+<p>The application supports local loopback addresses. That prevents selecting an arbitrary remote HTTP host directly, but you still need to verify that your local server is configured to use local weights. A server with its own remote-provider routing is a different privacy arrangement. Do not paste a private transcript into an unfamiliar configuration as your first test.</p>
+<h2>Model file size is not the same as working memory</h2>
+<p>The weights occupy disk space. While running, the process also needs working memory for its context, intermediate buffers, and runtime overhead. Quantized models can reduce weight size, but that does not make memory use equal to the file's byte count. Speech recognition, the desktop app, your browser, and other applications may also be active at the same time.</p>
+<p>On Windows, watch the RAM meter while dictating a realistic passage. It overlays SpeechRestruct's tracked usage on system use and changes color as its share rises. The app can suggest the recommended model when a custom model's estimated requirement is very large relative to system RAM. Some server providers do not report enough information for a useful estimate. The Mac preview currently reports different, more limited memory information; use Activity Monitor to inspect its worker processes.</p>
+<h2>Understand context and long recordings</h2>
+<p>The bundled runtime is configured with a 4,096-token context. Instructions, demonstration messages, input, and generated output share that budget. Tokens are not the same as words or characters, and different languages and identifiers can tokenize differently. The formatter uses a 6,000-character window as a practical chunking rule, not a universal guarantee that every possible input fits.</p>
+<p>Long inputs may be split, with limited preceding text supplied as context. A correction in one piece cannot be assumed to revise everything in a previous piece. If your workflow regularly involves long, complicated speech, test that pattern directly rather than extrapolating from short messages.</p>
+<h2>Compare quality and responsiveness together</h2>
+<ol><li>Write a small set of ordinary examples from the kind of speech you use, with no confidential details.</li><li>Include a paragraph, an explicit task list, a correction, a question, and an example with a name or identifier.</li><li>Use the same input and editing mode for each model.</li><li>Check preserved meaning first, then layout and tone.</li><li>Measure the wait after a cold model load as well as the wait once it is already available.</li><li>Watch memory while your usual applications are open.</li></ol>
+<p>Keep new evaluation examples separate from examples used to tune prompts or train a model. Once you repeatedly edit against a benchmark, it becomes development evidence rather than a fresh test. A model that memorizes familiar correction patterns may still fail on a different sentence. Fine-tuning can teach behavior, but does not by itself make an unchanged model architecture faster.</p>
+<h2>When does model memory go away?</h2>
+<p>Bundled workers load on demand and are stopped after processing. The interface and global shortcut still need a small running application. A separately started model server has its own process and settings, so its memory lifetime can differ. Do not infer a leak from the model being visible during transcription; compare the idle state after the complete operation has ended.</p>
+<p>Use the <a href="../offline-dictation-windows/">Windows setup guide</a>, <a href="../local-dictation-macos/">Mac preview guide</a>, and <a href="../private-speech-to-text/">privacy guide</a> alongside your model server's own documentation. The right choice is the smallest configuration that handles your actual examples acceptably, within the memory and waiting time you are comfortable with.</p>
+</div>
+    </article>
+    <aside class="article-cta" aria-label="Download SpeechRestruct"><h2>Try it with your own words</h2><p>Windows installer and Mac preview downloads, with the recommended local models included.</p><a class="download" href="../../#install">Get SpeechRestruct</a></aside>
+    <nav class="related-guides" aria-label="More guides"><h2>More practical guides</h2><p><a href="../">Browse all guides</a> · <a href="../faq/">Frequently asked questions</a></p></nav>
+  </main>
+  <footer class="site-footer shell"><nav aria-label="Project and contact links"><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct/releases">GitHub releases</a><a href="https://www.linkedin.com/in/lucca-df-oliveira">LinkedIn</a><a href="mailto:luccadfoli@gmail.com">Contact Lucca</a></nav><p>Built with <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a>, <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> and <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen</a>. <a href="https://jrsoftware.org/isinfo.php">Inno Setup</a> packages the Windows installer. Component notices are included with the project.</p></footer>
+</body>
+</html>

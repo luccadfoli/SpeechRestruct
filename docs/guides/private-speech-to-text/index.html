@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151c">
+  <title>Private Speech-to-Text: Local Audio, Models and History | SpeechRestruct</title>
+  <meta name="description" content="Understand where your microphone audio, raw transcript, edited text and model requests go, what history saves, and how custom local servers affect privacy.">
+  <link rel="canonical" href="https://luccadfoli.github.io/SpeechRestruct/guides/private-speech-to-text/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SpeechRestruct">
+  <meta property="og:title" content="Private Speech-to-Text: Local Audio, Models and History | SpeechRestruct">
+  <meta property="og:description" content="Understand where your microphone audio, raw transcript, edited text and model requests go, what history saves, and how custom local servers affect privacy.">
+  <meta property="og:url" content="https://luccadfoli.github.io/SpeechRestruct/guides/private-speech-to-text/">
+  <meta property="og:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <meta property="og:image:alt" content="SpeechRestruct desktop dictation settings">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Private Speech-to-Text: Local Audio, Models and History | SpeechRestruct">
+  <meta name="twitter:description" content="Understand where your microphone audio, raw transcript, edited text and model requests go, what history saves, and how custom local servers affect privacy.">
+  <meta name="twitter:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "name": "What private, local speech-to-text means in SpeechRestruct", "headline": "What private, local speech-to-text means in SpeechRestruct", "description": "Understand where your microphone audio, raw transcript, edited text and model requests go, what history saves, and how custom local servers affect privacy.", "url": "https://luccadfoli.github.io/SpeechRestruct/guides/private-speech-to-text/", "inLanguage": "en", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Lucca DF Oliveira", "url": "https://www.linkedin.com/in/lucca-df-oliveira"}, "isPartOf": {"@type": "WebSite", "name": "SpeechRestruct", "url": "https://luccadfoli.github.io/SpeechRestruct/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SpeechRestruct", "item": "https://luccadfoli.github.io/SpeechRestruct/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/"}, {"@type": "ListItem", "position": 3, "name": "What private, local speech-to-text means in SpeechRestruct", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/private-speech-to-text/"}]}]}</script>
+  <link rel="icon" href="../../assets/icon.ico">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="../../"><img src="../../assets/icon.ico" alt="" width="32" height="32">SpeechRestruct</a>
+    <nav aria-label="Main navigation"><a href="../../#install">Download</a><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct">GitHub</a></nav>
+  </header>
+  <main class="shell reading" id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Guides</a> / Article</nav>
+    <article>
+      <header class="article-header"><p class="eyebrow">Local dictation · Practical guides</p><h1>What private, local speech-to-text means in SpeechRestruct</h1><p class="article-meta">By <a href="https://www.linkedin.com/in/lucca-df-oliveira">Lucca DF Oliveira</a> · Updated <time datetime="2026-12-05">5 December 2026</time></p></header>
+      <div class="article-body">
+<p class="lead">In SpeechRestruct's recommended setup, both speech recognition and text editing run on your computer. That is the central privacy choice: the voice and transcript do not need to be uploaded to a remote AI service for the dictation pipeline.</p>
+<h2>Follow a recording through the app</h2>
+<ol><li><strong>Capture:</strong> the microphone records while you activate dictation. The audio is held in memory.</li><li><strong>Recognize:</strong> the complete recording is passed to the bundled local speech engine after you stop.</li><li><strong>Edit:</strong> the resulting transcript is sent over a loopback connection to the selected local editor model.</li><li><strong>Insert:</strong> only the edited result is sent to the verified text destination, when insertion is permitted.</li><li><strong>History:</strong> the app keeps up to 50 edited results locally for review and copying.</li></ol>
+<p>Raw audio and raw speech text are not saved as dictation-history files. The editing model can remove fillers and change formatting, so the saved edited result is not a verbatim archive of every spoken word. If you need an exact recording or legal transcript, this tool is not a substitute for a purpose-built recording and verification process.</p>
+<h2>Local processing is not the same as no network activity anywhere</h2>
+<p>Downloading installers and model weights requires access to the download host. The website asks GitHub's public API for available installer files and aggregate asset download counts. Those website requests are separate from the desktop speech-processing pipeline; they are not microphone recordings. The recommended bundled app can dictate offline after installation without asking a remote language-model service to edit your speech.</p>
+<p>A text editor, browser, email client, or messaging app has its own data behavior. Once you dictate into a cloud document or send a message, that destination may upload the resulting text. SpeechRestruct doing its work locally does not make the destination app offline. Consider both the dictation tool and the place where the text ends up.</p>
+<h2>What changes when you use your own model server?</h2>
+<p>The app accepts local loopback addresses for compatible model servers. A loopback address points to the same computer, but that alone does not prove what the server does next. A separately configured server or proxy could forward requests to another service. If privacy depends on offline operation, use downloaded local weights and verify the server's configuration.</p>
+<p>For the simplest first test, choose the included recommended model. If you switch to Ollama, LM Studio, or another compatible server, test it without an internet connection when practical and confirm the model is actually installed locally. Do not assume that a model shown in a provider menu is necessarily running on the device. The <a href="../local-models-for-dictation/">local-model guide</a> explains the setup choices.</p>
+<h2>How is history protected?</h2>
+<p>Windows protects the local history file for the current Windows user using DPAPI. The Mac preview encrypts history with AES-GCM and keeps its encryption key in Keychain. Both cap the saved history at the most recent 50 edited entries. These are local protections; they are not a guarantee against someone who already has access to your unlocked user session, malicious software running with sufficient access, or an insecure backup arrangement.</p>
+<p>Windows provides Clear history in the app. Installation and uninstallation can leave user data available for upgrades or reinstalls, so uninstalling an application should not be treated as proof that its local history has been erased. Review your user profile, backups, and the app's documented storage behavior if you need to remove sensitive material.</p>
+<h2>Why does typing into another app need permission?</h2>
+<p>Global shortcuts and insertion require operating-system integration. On Mac, Accessibility permission is relevant to those functions, while microphone permission governs capture. The app is designed to avoid secure text fields and to check that focus has not changed. Some editors or operating-system protections may still prevent insertion. A failed insertion should lead to reviewing the edited result in History, not pasting a private transcript into a random newly focused window.</p>
+<p>Grant permissions only to the copy of the application you intend to use. Download from the project's linked releases, keep the operating system's security features enabled, and read release notes for signing and preview limitations. On-device processing narrows one category of exposure; it does not remove the need to trust executable software on your computer.</p>
+<h2>A practical privacy check before your first real message</h2>
+<p>Use a harmless sentence, choose the recommended model, and try dictation into a plain local text document. Confirm where the edited result appears and where History stores it. Then inspect settings for startup and model selection. If you choose a custom server, repeat the check with that server's own network and model settings in mind. Avoid recording confidential work while you are still troubleshooting basic permissions or setup.</p>
+<p>SpeechRestruct does not claim a compliance certification or guaranteed suitability for medical, legal, regulated, or confidential organizational workflows. Local processing is a design property you can evaluate alongside your organization's requirements. For installation details, see the <a href="../offline-dictation-windows/">Windows</a> and <a href="../local-dictation-macos/">Mac</a> guides.</p>
+</div>
+    </article>
+    <aside class="article-cta" aria-label="Download SpeechRestruct"><h2>Try it with your own words</h2><p>Windows installer and Mac preview downloads, with the recommended local models included.</p><a class="download" href="../../#install">Get SpeechRestruct</a></aside>
+    <nav class="related-guides" aria-label="More guides"><h2>More practical guides</h2><p><a href="../">Browse all guides</a> · <a href="../faq/">Frequently asked questions</a></p></nav>
+  </main>
+  <footer class="site-footer shell"><nav aria-label="Project and contact links"><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct/releases">GitHub releases</a><a href="https://www.linkedin.com/in/lucca-df-oliveira">LinkedIn</a><a href="mailto:luccadfoli@gmail.com">Contact Lucca</a></nav><p>Built with <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a>, <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> and <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen</a>. <a href="https://jrsoftware.org/isinfo.php">Inno Setup</a> packages the Windows installer. Component notices are included with the project.</p></footer>
+</body>
+</html>

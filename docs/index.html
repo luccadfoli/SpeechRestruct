@@ -3,23 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SpeechRestruct turns speech into clean text locally. Download for Windows or macOS.">
   <meta name="theme-color" content="#11151c">
-  <title>SpeechRestruct — Local dictation</title>
+  <!-- search-metadata:start -->
+  <title>SpeechRestruct — Offline AI Dictation for Windows &amp; Mac</title>
+  <meta name="description" content="Turn speech into clean text with local AI. SpeechRestruct includes offline speech recognition and editing models for Windows, with a Mac preview available.">
+  <link rel="canonical" href="https://luccadfoli.github.io/SpeechRestruct/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SpeechRestruct">
+  <meta property="og:title" content="SpeechRestruct — Offline AI Dictation for Windows &amp; Mac">
+  <meta property="og:description" content="Turn speech into clean text with local AI. SpeechRestruct includes offline speech recognition and editing models for Windows, with a Mac preview available.">
+  <meta property="og:url" content="https://luccadfoli.github.io/SpeechRestruct/">
+  <meta property="og:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <meta property="og:image:alt" content="SpeechRestruct desktop dictation settings">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SpeechRestruct — Offline AI Dictation for Windows &amp; Mac">
+  <meta name="twitter:description" content="Turn speech into clean text with local AI. SpeechRestruct includes offline speech recognition and editing models for Windows, with a Mac preview available.">
+  <meta name="twitter:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "SpeechRestruct", "url": "https://luccadfoli.github.io/SpeechRestruct/", "inLanguage": "en"}, {"@type": "SoftwareApplication", "name": "SpeechRestruct", "url": "https://luccadfoli.github.io/SpeechRestruct/", "applicationCategory": "ProductivityApplication", "operatingSystem": "Windows 10 22H2+, Windows 11; macOS 13.3+ (preview)", "description": "Local speech recognition and AI editing for desktop dictation, with bundled models and optional local model settings.", "image": "https://luccadfoli.github.io/SpeechRestruct/assets/app.png", "downloadUrl": "https://github.com/luccadfoli/SpeechRestruct/releases", "author": {"@type": "Person", "name": "Lucca DF Oliveira", "url": "https://www.linkedin.com/in/lucca-df-oliveira"}}]}</script>
+  <!-- search-metadata:end -->
   <link rel="icon" href="assets/icon.ico">
   <link rel="stylesheet" href="styles.css">
   <script src="downloads.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header shell">
     <a class="brand" href="./"><img src="assets/icon.ico" alt="" width="32" height="32">SpeechRestruct</a>
     <nav aria-label="Main navigation">
       <a href="#install">Install</a>
+      <a href="guides/">Guides</a>
       <a href="https://github.com/luccadfoli/SpeechRestruct">GitHub</a>
     </nav>
   </header>
 
-  <main class="shell">
+  <main class="shell" id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title">Speak naturally.<br><span>Get clean text.</span></h1>
@@ -74,6 +92,20 @@
       </ol>
       <p class="download-meta">The Mac port is a preview and needs validation on real Macs. Early builds are not Apple-notarized. See the <a href="https://github.com/luccadfoli/SpeechRestruct/blob/main/macos/README.md">Mac setup and release notes</a> before installing.</p>
     </section>
+    <!-- guides:start -->
+    <section class="guides-section" id="guides" aria-labelledby="guides-title">
+      <p class="eyebrow">Understand your tools</p>
+      <h2 id="guides-title">Local dictation, explained</h2>
+      <p class="section-intro">Looking for an offline Wispr Flow alternative? Start with what local processing changes, then find a setup that fits your computer.</p>
+      <div class="guide-grid"><a class="guide-card" href="guides/wispr-flow-alternative/"><h3>Looking for an offline alternative to Wispr Flow?</h3><p>What changes when speech recognition and AI editing run on your own computer.</p><span>Read guide →</span></a>
+<a class="guide-card" href="guides/offline-dictation-windows/"><h3>Offline AI dictation on Windows</h3><p>Install, dictate into a text field, and troubleshoot the parts that matter on Windows.</p><span>Read guide →</span></a>
+<a class="guide-card" href="guides/local-dictation-macos/"><h3>Local dictation on Mac: install the preview</h3><p>The Mac download, Applications installation, permissions, and preview limitations explained.</p><span>Read guide →</span></a>
+<a class="guide-card" href="guides/private-speech-to-text/"><h3>What private, local speech-to-text means in SpeechRestruct</h3><p>Follow the data from microphone capture to edited text and local history.</p><span>Read guide →</span></a>
+<a class="guide-card" href="guides/ai-dictation-formatting/"><h3>From raw speech to readable text: what AI dictation should change</h3><p>Examples of useful restructuring, overformatting, and corrections that need review.</p><span>Read guide →</span></a>
+<a class="guide-card" href="guides/local-models-for-dictation/"><h3>Choose a local model for dictation without guessing about RAM</h3><p>The included model, GGUF files, Ollama, compatible servers, and realistic memory trade-offs.</p><span>Read guide →</span></a></div>
+      <p class="guide-index-link"><a href="guides/">Browse the guides</a> · <a href="guides/faq/">Installation and dictation FAQ</a></p>
+    </section>
+    <!-- guides:end -->
   </main>
 
   <footer class="site-footer shell">

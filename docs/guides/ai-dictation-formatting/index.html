@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151c">
+  <title>AI Dictation, Transcription and Bullet Lists Explained | SpeechRestruct</title>
+  <meta name="description" content="Learn the difference between transcription and AI editing, when spoken text should become bullets, and how to test corrections without losing important details.">
+  <link rel="canonical" href="https://luccadfoli.github.io/SpeechRestruct/guides/ai-dictation-formatting/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SpeechRestruct">
+  <meta property="og:title" content="AI Dictation, Transcription and Bullet Lists Explained | SpeechRestruct">
+  <meta property="og:description" content="Learn the difference between transcription and AI editing, when spoken text should become bullets, and how to test corrections without losing important details.">
+  <meta property="og:url" content="https://luccadfoli.github.io/SpeechRestruct/guides/ai-dictation-formatting/">
+  <meta property="og:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <meta property="og:image:alt" content="SpeechRestruct desktop dictation settings">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AI Dictation, Transcription and Bullet Lists Explained | SpeechRestruct">
+  <meta name="twitter:description" content="Learn the difference between transcription and AI editing, when spoken text should become bullets, and how to test corrections without losing important details.">
+  <meta name="twitter:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "name": "From raw speech to readable text: what AI dictation should change", "headline": "From raw speech to readable text: what AI dictation should change", "description": "Learn the difference between transcription and AI editing, when spoken text should become bullets, and how to test corrections without losing important details.", "url": "https://luccadfoli.github.io/SpeechRestruct/guides/ai-dictation-formatting/", "inLanguage": "en", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Lucca DF Oliveira", "url": "https://www.linkedin.com/in/lucca-df-oliveira"}, "isPartOf": {"@type": "WebSite", "name": "SpeechRestruct", "url": "https://luccadfoli.github.io/SpeechRestruct/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SpeechRestruct", "item": "https://luccadfoli.github.io/SpeechRestruct/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/"}, {"@type": "ListItem", "position": 3, "name": "From raw speech to readable text: what AI dictation should change", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/ai-dictation-formatting/"}]}]}</script>
+  <link rel="icon" href="../../assets/icon.ico">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="../../"><img src="../../assets/icon.ico" alt="" width="32" height="32">SpeechRestruct</a>
+    <nav aria-label="Main navigation"><a href="../../#install">Download</a><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct">GitHub</a></nav>
+  </header>
+  <main class="shell reading" id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Guides</a> / Article</nav>
+    <article>
+      <header class="article-header"><p class="eyebrow">Local dictation · Practical guides</p><h1>From raw speech to readable text: what AI dictation should change</h1><p class="article-meta">By <a href="https://www.linkedin.com/in/lucca-df-oliveira">Lucca DF Oliveira</a> · Updated <time datetime="2026-12-05">5 December 2026</time></p></header>
+      <div class="article-body">
+<p class="lead">A transcript answers “what words were recognized?” An AI editor tries to answer “how should those words read?” SpeechRestruct separates those stages so it can keep raw speech private and insert a finished result. The challenge is improving readability without changing what you meant.</p>
+<h2>Speech recognition and restructuring solve different problems</h2>
+<p>The speech recognizer converts audio to text. It can mishear a name, miss a quiet word, or write an unexpected number. The editing model receives text, not your original intention. If recognition has already changed a name into a different word, an editor may not be able to reconstruct it correctly. Better microphone capture and vocabulary support address a different problem from a better formatting prompt.</p>
+<p>The next stage removes some hesitation, adds punctuation, and may organize clear tasks. In SpeechRestruct, Whisper performs recognition and the selected local language model performs editing. The recommended Qwen model remains a small general-purpose editor; it has not been specially trained on your personal voice or on the app's evaluation examples.</p>
+<h2>When is a sentence better than a list?</h2>
+<p>Three short related nouns do not always need three separate lines. “For Saturday, we could get cola, lemonade, and chips” is already easy to read. Turning every short sentence into bullets can make messages feel mechanical or unnecessarily long. Preserve the speaker's tentative wording when it matters; “we could get” is not the same commitment as “we must buy.”</p>
+<p>A list becomes more useful when each item has its own action, timing, or condition. Explicit cues such as “first,” “second,” and “finally” also suggest separate items. The aim is readable structure, not a fixed rule that every use of the word “and” creates a new bullet. Narratives often contain several events that belong in prose.</p>
+<h2>A clear task list with a correction</h2>
+<div class="example"><h3>Spoken input</h3><p>“Here are three things for Saturday. First, ask Maya to bring six chairs and remind her we'll be outside. Second, get the drinks before eleven—actually, before ten thirty—because the shop closes early. Finally, send Leo the address, but don't send the door code yet.”</p><h3>Intended edited result</h3><p>Three things for Saturday:</p><ul><li>Ask Maya to bring six chairs and remind her we'll be outside.</li><li>Get the drinks before 10:30 because the shop closes early.</li><li>Send Leo the address, but don't send the door code yet.</li></ul></div>
+<p>This is an illustrative target, not a guarantee of what the model returns. A faithful result keeps six chairs, the outdoor reminder, the reason for the earlier deadline, and the restriction on the door code. Numbered items would also be a reasonable layout. An output that keeps “11:00 or 10:30” has failed to apply the correction even if the list looks polished.</p>
+<h2>Corrections, additions, and uncertainty are different</h2>
+<p>“Bring five cups—sorry, eight cups” normally replaces five with eight. “Bring five cups and another three” is an addition. “Maybe eight cups” expresses uncertainty. A good editor should distinguish those meanings rather than merely deleting every phrase before a correction-like word. A later correction can refer to an earlier clause while unrelated details still need to survive.</p>
+<p>Harder examples include swapping recipients, reversing two quantities, or changing a target while preserving a separate limit. SpeechRestruct's small editor can fail on these cases. Check names, numbers, negations, and conditions before sending important text. A result can be grammatically smooth and still be materially wrong.</p>
+<h2>Why wait until the recording is finished?</h2>
+<p>A correction can arrive near the end of an utterance. Inserting an edited opening while you are still speaking can commit a fact that the rest of the recording later changes. SpeechRestruct currently records the complete utterance and processes it after you stop. The language model can use the full transcript when it fits the configured context.</p>
+<p>This approach has a cost: the text appears after processing rather than continuously while you speak. Long recordings take more time, and very long text can be split into windows because model context is finite. Corrections crossing those windows remain a limitation. Faster raw transcription and better final editing are separate performance goals.</p>
+<h2>Dictating a question is different from Ask AI</h2>
+<p>If you dictate “Can you explain why the motor stalls?” into a message field, the editor should return the question, not answer it. Ask AI is a separate mode that sends your spoken question to the selected local model and displays its answer. Choosing the right mode helps avoid confusion about whether the app is writing your words or responding to them.</p>
+<h2>How to evaluate your own result</h2>
+<p>Read the output for meaning before checking its visual style. Did it remove a superseded value? Did every unrelated request survive? Did it preserve a “not,” “unless,” or “only if”? Did it leave a short narrative as prose? Then check readability. An automated overlap score cannot reliably answer all of these questions, and a repeated set of simple templates does not establish accuracy on natural conversation.</p>
+<p>For a first test, try a paragraph, an explicit list with one condition per item, and a sentence with a simple correction. Use a plain text field and keep the source focused until editing ends. If recognition repeatedly misses a term on Windows, try the Dictionary before blaming layout. If your local editor struggles with complex meaning, compare another model using <a href="../local-models-for-dictation/">the same set of real examples</a>.</p>
+</div>
+    </article>
+    <aside class="article-cta" aria-label="Download SpeechRestruct"><h2>Try it with your own words</h2><p>Windows installer and Mac preview downloads, with the recommended local models included.</p><a class="download" href="../../#install">Get SpeechRestruct</a></aside>
+    <nav class="related-guides" aria-label="More guides"><h2>More practical guides</h2><p><a href="../">Browse all guides</a> · <a href="../faq/">Frequently asked questions</a></p></nav>
+  </main>
+  <footer class="site-footer shell"><nav aria-label="Project and contact links"><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct/releases">GitHub releases</a><a href="https://www.linkedin.com/in/lucca-df-oliveira">LinkedIn</a><a href="mailto:luccadfoli@gmail.com">Contact Lucca</a></nav><p>Built with <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a>, <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> and <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen</a>. <a href="https://jrsoftware.org/isinfo.php">Inno Setup</a> packages the Windows installer. Component notices are included with the project.</p></footer>
+</body>
+</html>

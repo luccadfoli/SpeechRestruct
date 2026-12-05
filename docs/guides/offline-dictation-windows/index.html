@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151c">
+  <title>Offline Dictation for Windows: Setup and Voice Typing | SpeechRestruct</title>
+  <meta name="description" content="Set up local voice typing on Windows with bundled speech and AI models, learn the shortcut, and troubleshoot formatting, memory, and text insertion.">
+  <link rel="canonical" href="https://luccadfoli.github.io/SpeechRestruct/guides/offline-dictation-windows/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SpeechRestruct">
+  <meta property="og:title" content="Offline Dictation for Windows: Setup and Voice Typing | SpeechRestruct">
+  <meta property="og:description" content="Set up local voice typing on Windows with bundled speech and AI models, learn the shortcut, and troubleshoot formatting, memory, and text insertion.">
+  <meta property="og:url" content="https://luccadfoli.github.io/SpeechRestruct/guides/offline-dictation-windows/">
+  <meta property="og:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <meta property="og:image:alt" content="SpeechRestruct desktop dictation settings">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Offline Dictation for Windows: Setup and Voice Typing | SpeechRestruct">
+  <meta name="twitter:description" content="Set up local voice typing on Windows with bundled speech and AI models, learn the shortcut, and troubleshoot formatting, memory, and text insertion.">
+  <meta name="twitter:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "name": "Offline AI dictation on Windows", "headline": "Offline AI dictation on Windows", "description": "Set up local voice typing on Windows with bundled speech and AI models, learn the shortcut, and troubleshoot formatting, memory, and text insertion.", "url": "https://luccadfoli.github.io/SpeechRestruct/guides/offline-dictation-windows/", "inLanguage": "en", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Lucca DF Oliveira", "url": "https://www.linkedin.com/in/lucca-df-oliveira"}, "isPartOf": {"@type": "WebSite", "name": "SpeechRestruct", "url": "https://luccadfoli.github.io/SpeechRestruct/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SpeechRestruct", "item": "https://luccadfoli.github.io/SpeechRestruct/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/"}, {"@type": "ListItem", "position": 3, "name": "Offline AI dictation on Windows", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/offline-dictation-windows/"}]}]}</script>
+  <link rel="icon" href="../../assets/icon.ico">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="../../"><img src="../../assets/icon.ico" alt="" width="32" height="32">SpeechRestruct</a>
+    <nav aria-label="Main navigation"><a href="../../#install">Download</a><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct">GitHub</a></nav>
+  </header>
+  <main class="shell reading" id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Guides</a> / Article</nav>
+    <article>
+      <header class="article-header"><p class="eyebrow">Local dictation · Practical guides</p><h1>Offline AI dictation on Windows</h1><p class="article-meta">By <a href="https://www.linkedin.com/in/lucca-df-oliveira">Lucca DF Oliveira</a> · Updated <time datetime="2026-12-05">5 December 2026</time></p></header>
+      <div class="article-body">
+<p class="lead">SpeechRestruct turns a complete spoken recording into edited text on your Windows computer. The installer includes the speech recognizer, the recommended local editor model, and the runtime files those components need.</p>
+<h2>What is included in the Windows download?</h2>
+<p>The Windows package uses Whisper Small English for speech recognition and Qwen2.5 1.5B Instruct for editing through llama.cpp. The installer can add Microsoft's C++ runtime if Windows needs it. Choosing the recommended model does not require installing Ollama, creating an AI-service account, or compiling source code. The bundled speech model is English-focused; a different editor model does not change the speech recognizer's language coverage.</p>
+<p>Use Windows 11 or Windows 10 22H2 on a compatible x64 computer. Model weights make the installer considerably larger than a simple desktop utility. Reserve enough disk space for both the download and the installed files, and check available RAM before running other memory-heavy applications alongside it. There is no single memory figure that applies to every custom model and computer.</p>
+<h2>Install and choose where to launch the app</h2>
+<ol><li>Open the <a href="../../#install">download section</a> and download SpeechRestruct-Setup.exe from the linked GitHub release.</li><li>Run the installer and choose the recommended Qwen model for your first test.</li><li>Choose a Desktop, Start menu, or custom-folder shortcut.</li><li>Open SpeechRestruct and select Restruct-Sure for layout decisions or Clean up for lighter editing.</li></ol>
+<p>Early installers are unsigned, so Windows may display an unknown-publisher or reputation warning. Check that the file came from the project's own release page. Do not switch off Windows security protections to install a dictation tool. The <a href="https://github.com/luccadfoli/SpeechRestruct">source repository</a> and published release details help identify the download, but public source alone is not proof that every binary is safe.</p>
+<h2>Dictate into the app you are already using</h2>
+<p>Click a normal editable field, such as a message draft or a document, before beginning. Hold <kbd>Ctrl</kbd> + <kbd>Win</kbd>, speak, then release. Double-tap the combination for hands-free capture and use the combination again to finish. Escape cancels an active dictation. The indicator shows listening and processing state; the settings window can stay closed while the background app remains available.</p>
+<p>Recording continues while the editor loads. After you finish, the app transcribes the complete recording and asks the local editor to restructure it. It does not insert the raw transcript or release ten-second edited fragments while you are still speaking. Expect the result after processing, rather than word-by-word live typing. Longer recordings take longer, and very long transcripts may need multiple model-sized windows.</p>
+<h2>Choose how much editing you want</h2>
+<p>Clean up is suited to lighter punctuation and readability changes. Restruct-Sure is the default and asks the model to choose a sensible layout, including lists for clearly separate tasks. Spoken corrections can replace an abandoned phrase, but the model is not perfectly reliable. A phrase such as “before eleven—actually, before ten thirty” should leave one final time. Check that the result has not kept both as alternatives.</p>
+<p>Use the Windows Dictionary to add a name or technical term, including an “Often heard as” replacement when useful. The Microphone panel lets you choose an input and inspect levels. These features address recognition and vocabulary problems; they do not guarantee that the language model will always preserve complex conditions or interpret a reversal correctly.</p>
+<h2>If text does not appear where you expected</h2>
+<p>Keep the same field focused until processing finishes. SpeechRestruct checks the destination and excludes password fields. If focus changes or Windows blocks insertion, the edited result can be available in History for copying. Compatibility varies across applications, custom editors, and permission boundaries. “Type anywhere” describes the intended workflow, not a guarantee of access to every protected field.</p>
+<p>Start troubleshooting with a plain text editor and a short sentence. If that works, retry the original application. If it does not, check microphone levels and the selected local model separately. Use Test model in Local AI to distinguish an unavailable editor from a recording problem. Keep raw text out of support screenshots if it contains private information.</p>
+<h2>Memory, history, and leaving the app running</h2>
+<p>The Windows RAM display shows total system use and overlays SpeechRestruct's tracked app and model-worker usage. The overlay changes color as its share grows. Loading happens on demand, and bundled workers exit after processing. Idle memory use still includes the interface and shortcut handling. An external server you started yourself has its own lifetime and memory behavior.</p>
+<p>History keeps the latest 50 edited results on your device and protects the file for your Windows account. Closing the settings window leaves dictation running; Quit exits the app and its owned workers. Start-at-sign-in and remembered indicator position are settings you can change. Read <a href="../private-speech-to-text/">what stays on your device</a> and <a href="../local-models-for-dictation/">how to choose a local model</a> before changing the default setup.</p>
+</div>
+    </article>
+    <aside class="article-cta" aria-label="Download SpeechRestruct"><h2>Try it with your own words</h2><p>Windows installer and Mac preview downloads, with the recommended local models included.</p><a class="download" href="../../#install">Get SpeechRestruct</a></aside>
+    <nav class="related-guides" aria-label="More guides"><h2>More practical guides</h2><p><a href="../">Browse all guides</a> · <a href="../faq/">Frequently asked questions</a></p></nav>
+  </main>
+  <footer class="site-footer shell"><nav aria-label="Project and contact links"><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct/releases">GitHub releases</a><a href="https://www.linkedin.com/in/lucca-df-oliveira">LinkedIn</a><a href="mailto:luccadfoli@gmail.com">Contact Lucca</a></nav><p>Built with <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a>, <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> and <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen</a>. <a href="https://jrsoftware.org/isinfo.php">Inno Setup</a> packages the Windows installer. Component notices are included with the project.</p></footer>
+</body>
+</html>

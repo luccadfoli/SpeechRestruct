@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://luccadfoli.github.io/SpeechRestruct/</loc>
+  </url>
+  <url>
+    <loc>https://luccadfoli.github.io/SpeechRestruct/guides/</loc>
+  </url>
+  <url>
+    <loc>https://luccadfoli.github.io/SpeechRestruct/guides/wispr-flow-alternative/</loc>
+  </url>
+  <url>
+    <loc>https://luccadfoli.github.io/SpeechRestruct/guides/offline-dictation-windows/</loc>
+  </url>
+  <url>
+    <loc>https://luccadfoli.github.io/SpeechRestruct/guides/local-dictation-macos/</loc>
+  </url>
+  <url>
+    <loc>https://luccadfoli.github.io/SpeechRestruct/guides/private-speech-to-text/</loc>
+  </url>
+  <url>
+    <loc>https://luccadfoli.github.io/SpeechRestruct/guides/ai-dictation-formatting/</loc>
+  </url>
+  <url>
+    <loc>https://luccadfoli.github.io/SpeechRestruct/guides/local-models-for-dictation/</loc>
+  </url>
+  <url>
+    <loc>https://luccadfoli.github.io/SpeechRestruct/guides/faq/</loc>
+  </url>
+</urlset>

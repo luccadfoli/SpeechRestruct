@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151c">
+  <title>Offline Dictation FAQ: Installation, Privacy and Models | SpeechRestruct</title>
+  <meta name="description" content="Answers to common SpeechRestruct questions: offline use, Windows and Mac installation, shortcuts, privacy, history, RAM and custom local AI models.">
+  <link rel="canonical" href="https://luccadfoli.github.io/SpeechRestruct/guides/faq/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SpeechRestruct">
+  <meta property="og:title" content="Offline Dictation FAQ: Installation, Privacy and Models | SpeechRestruct">
+  <meta property="og:description" content="Answers to common SpeechRestruct questions: offline use, Windows and Mac installation, shortcuts, privacy, history, RAM and custom local AI models.">
+  <meta property="og:url" content="https://luccadfoli.github.io/SpeechRestruct/guides/faq/">
+  <meta property="og:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <meta property="og:image:alt" content="SpeechRestruct desktop dictation settings">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Offline Dictation FAQ: Installation, Privacy and Models | SpeechRestruct">
+  <meta name="twitter:description" content="Answers to common SpeechRestruct questions: offline use, Windows and Mac installation, shortcuts, privacy, history, RAM and custom local AI models.">
+  <meta name="twitter:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "name": "SpeechRestruct questions and answers", "headline": "SpeechRestruct questions and answers", "description": "Answers to common SpeechRestruct questions: offline use, Windows and Mac installation, shortcuts, privacy, history, RAM and custom local AI models.", "url": "https://luccadfoli.github.io/SpeechRestruct/guides/faq/", "inLanguage": "en", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Lucca DF Oliveira", "url": "https://www.linkedin.com/in/lucca-df-oliveira"}, "isPartOf": {"@type": "WebSite", "name": "SpeechRestruct", "url": "https://luccadfoli.github.io/SpeechRestruct/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SpeechRestruct", "item": "https://luccadfoli.github.io/SpeechRestruct/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/"}, {"@type": "ListItem", "position": 3, "name": "SpeechRestruct questions and answers", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/faq/"}]}]}</script>
+  <link rel="icon" href="../../assets/icon.ico">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="../../"><img src="../../assets/icon.ico" alt="" width="32" height="32">SpeechRestruct</a>
+    <nav aria-label="Main navigation"><a href="../../#install">Download</a><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct">GitHub</a></nav>
+  </header>
+  <main class="shell reading" id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Guides</a> / Article</nav>
+    <article>
+      <header class="article-header"><p class="eyebrow">Local dictation · Practical guides</p><h1>SpeechRestruct questions and answers</h1><p class="article-meta">By <a href="https://www.linkedin.com/in/lucca-df-oliveira">Lucca DF Oliveira</a> · Updated <time datetime="2026-12-05">5 December 2026</time></p></header>
+      <div class="article-body"><p class="lead">Start here for quick answers about installing and using local dictation. The longer guides explain the setup and trade-offs in detail.</p><section class="faq-item"><h2>What is SpeechRestruct?</h2><p>SpeechRestruct is a desktop dictation app that transcribes your voice and edits the transcript locally. The recommended download includes Whisper Small English, Qwen2.5 1.5B Instruct, and the runtimes they need.</p></section>
+<section class="faq-item"><h2>Does SpeechRestruct work offline?</h2><p>The included configuration performs speech recognition and editing locally after installation. Downloading the installer needs a connection. Custom model servers have their own behavior, so check that they use downloaded local weights.</p></section>
+<section class="faq-item"><h2>Is SpeechRestruct an alternative to Wispr Flow?</h2><p>It is an independent local-dictation option to consider if offline processing and model choice are priorities. It is not affiliated with Wispr Flow and does not claim identical features, editing quality, or support.</p></section>
+<section class="faq-item"><h2>What is the difference between Whisper and Wispr Flow?</h2><p>Whisper is the speech-recognition model used in SpeechRestruct. Wispr Flow is a separate dictation product. SpeechRestruct adds a local text editor model and desktop controls around its speech-recognition pipeline.</p></section>
+<section class="faq-item"><h2>Do I need an OpenAI account or API key?</h2><p>No account or cloud API key is needed for the included model configuration. An OpenAI-compatible local server describes a compatible request format, not a requirement to use a cloud service.</p></section>
+<section class="faq-item"><h2>Does the download include the models?</h2><p>The full Windows installer and full Mac disk images include the recommended speech and editing models. A source-code download or a compile-only build is not the same as a full installer.</p></section>
+<section class="faq-item"><h2>Which Windows versions are supported?</h2><p>The installer targets Windows 11 and Windows 10 22H2 on compatible x64 computers. Keep enough disk space for the model files and enough free RAM for your normal apps alongside dictation.</p></section>
+<section class="faq-item"><h2>Does it run on Apple silicon and Intel Macs?</h2><p>There are separate preview builds for Apple silicon and Intel, targeting macOS 13.3 or later. The Mac version needs real-device testing and currently lacks some Windows features, including its personal dictionary and microphone-device picker.</p></section>
+<section class="faq-item"><h2>How do I install the Mac download?</h2><p>Open the matching DMG and drag SpeechRestruct into Applications, then open it from Applications. The compiled app bundle includes the models and engines. Opening the disk image does not automatically grant system permissions.</p></section>
+<section class="faq-item"><h2>Why does Mac ask for Accessibility access?</h2><p>Microphone permission allows recording. Accessibility permission is used for the global shortcut and inserting edited text into another app. macOS controls these permissions; the app cannot grant them to itself.</p></section>
+<section class="faq-item"><h2>Why might Windows or macOS warn about the download?</h2><p>Early Windows installers are unsigned, and the Mac preview is not Apple-notarized. Obtain the file from the project release links and inspect the release notes. Do not turn off operating-system security protections to install it.</p></section>
+<section class="faq-item"><h2>What shortcut starts dictation?</h2><p>Hold Ctrl + Win on Windows, or Control + Option on Mac. Release to finish. Double-tap for hands-free capture and use the combination again to finish. Escape cancels active dictation.</p></section>
+<section class="faq-item"><h2>Does it write continuously while I speak?</h2><p>The current workflow waits until recording ends, then transcribes and edits the complete recording within model context limits. Only the edited result is inserted. It does not stream raw words or ten-second edited fragments into your field.</p></section>
+<section class="faq-item"><h2>Will it always make bullet lists?</h2><p>No. Clear tasks or an explicit spoken list can become bullets or numbered items. A short sentence containing a few shopping items may be easier to read as prose. The language model can still choose an unsuitable layout.</p></section>
+<section class="faq-item"><h2>Does it understand spoken corrections?</h2><p>It attempts to apply corrections, but can keep an abandoned value, drop a detail, or misunderstand a complex reversal. Review important names, amounts, times, negations, and conditions before sending the result.</p></section>
+<section class="faq-item"><h2>Can it type into every application?</h2><p>It is designed to insert text into normal editable fields, but protected controls, focus changes, permission boundaries, and custom editors can prevent insertion. Password fields are excluded. Edited History can provide a result to copy when insertion is blocked.</p></section>
+<section class="faq-item"><h2>What does History save?</h2><p>History keeps up to 50 edited results on your device. Raw audio and raw transcripts are not saved as history. Windows uses account-bound protection; the Mac preview uses encryption with a Keychain-stored key.</p></section>
+<section class="faq-item"><h2>Can I use my own local language model?</h2><p>Yes. Select a supported instruction-tuned GGUF file or connect an existing local Ollama or OpenAI-compatible server. Test the model and check its memory needs before using it for real dictation.</p></section>
+<section class="faq-item"><h2>How much RAM does it need?</h2><p>Memory depends on model size, context, the runtime and other applications. The bundled workers load on demand and exit after processing, while the desktop interface remains running. Use the Windows RAM meter or the Mac system tools to inspect your actual workload.</p></section>
+<section class="faq-item"><h2>Is the source available?</h2><p>The project source and build scripts are on GitHub, and the app uses separately credited open-source engines and models. Consult the repository and component notices for licensing; a public repository alone does not establish an unrestricted license for every file.</p></section></div>
+    </article>
+    <aside class="article-cta" aria-label="Download SpeechRestruct"><h2>Try it with your own words</h2><p>Windows installer and Mac preview downloads, with the recommended local models included.</p><a class="download" href="../../#install">Get SpeechRestruct</a></aside>
+    <nav class="related-guides" aria-label="More guides"><h2>More practical guides</h2><p><a href="../">Browse all guides</a> · <a href="../faq/">Frequently asked questions</a></p></nav>
+  </main>
+  <footer class="site-footer shell"><nav aria-label="Project and contact links"><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct/releases">GitHub releases</a><a href="https://www.linkedin.com/in/lucca-df-oliveira">LinkedIn</a><a href="mailto:luccadfoli@gmail.com">Contact Lucca</a></nav><p>Built with <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a>, <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> and <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen</a>. <a href="https://jrsoftware.org/isinfo.php">Inno Setup</a> packages the Windows installer. Component notices are included with the project.</p></footer>
+</body>
+</html>

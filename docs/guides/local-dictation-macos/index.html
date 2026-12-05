@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151c">
+  <title>Local Dictation for Mac: Apple Silicon and Intel Setup | SpeechRestruct</title>
+  <meta name="description" content="Install the SpeechRestruct Mac preview on Apple silicon or Intel, understand the bundled models, and configure microphone and Accessibility permissions.">
+  <link rel="canonical" href="https://luccadfoli.github.io/SpeechRestruct/guides/local-dictation-macos/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SpeechRestruct">
+  <meta property="og:title" content="Local Dictation for Mac: Apple Silicon and Intel Setup | SpeechRestruct">
+  <meta property="og:description" content="Install the SpeechRestruct Mac preview on Apple silicon or Intel, understand the bundled models, and configure microphone and Accessibility permissions.">
+  <meta property="og:url" content="https://luccadfoli.github.io/SpeechRestruct/guides/local-dictation-macos/">
+  <meta property="og:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <meta property="og:image:alt" content="SpeechRestruct desktop dictation settings">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Local Dictation for Mac: Apple Silicon and Intel Setup | SpeechRestruct">
+  <meta name="twitter:description" content="Install the SpeechRestruct Mac preview on Apple silicon or Intel, understand the bundled models, and configure microphone and Accessibility permissions.">
+  <meta name="twitter:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "name": "Local dictation on Mac: install the preview", "headline": "Local dictation on Mac: install the preview", "description": "Install the SpeechRestruct Mac preview on Apple silicon or Intel, understand the bundled models, and configure microphone and Accessibility permissions.", "url": "https://luccadfoli.github.io/SpeechRestruct/guides/local-dictation-macos/", "inLanguage": "en", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Lucca DF Oliveira", "url": "https://www.linkedin.com/in/lucca-df-oliveira"}, "isPartOf": {"@type": "WebSite", "name": "SpeechRestruct", "url": "https://luccadfoli.github.io/SpeechRestruct/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SpeechRestruct", "item": "https://luccadfoli.github.io/SpeechRestruct/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/"}, {"@type": "ListItem", "position": 3, "name": "Local dictation on Mac: install the preview", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/local-dictation-macos/"}]}]}</script>
+  <link rel="icon" href="../../assets/icon.ico">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="../../"><img src="../../assets/icon.ico" alt="" width="32" height="32">SpeechRestruct</a>
+    <nav aria-label="Main navigation"><a href="../../#install">Download</a><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct">GitHub</a></nav>
+  </header>
+  <main class="shell reading" id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Guides</a> / Article</nav>
+    <article>
+      <header class="article-header"><p class="eyebrow">Local dictation · Practical guides</p><h1>Local dictation on Mac: install the preview</h1><p class="article-meta">By <a href="https://www.linkedin.com/in/lucca-df-oliveira">Lucca DF Oliveira</a> · Updated <time datetime="2026-12-05">5 December 2026</time></p></header>
+      <div class="article-body">
+<p class="lead">The SpeechRestruct Mac preview packages a native application with local speech recognition and an AI editing model. Choose the build for your Mac, install the complete app bundle, then enable the permissions needed for dictation and text insertion.</p>
+<h2>Apple silicon or Intel?</h2>
+<p>Use the Apple silicon download for an M-series Mac and the Intel download for an Intel Mac. You can identify the chip or processor in About This Mac. The minimum supported system version is macOS 13.3. The two packages have the same purpose but contain different machine-code executables; an EXE from the Windows release is not a Mac application.</p>
+<p>The website discovers available release assets. If a Mac button is inactive, check the linked GitHub Releases page rather than downloading a Windows file. A successful source compilation is not the same as having a complete disk image with runtime engines and model weights attached to a release.</p>
+<h2>Does the disk image install the whole application?</h2>
+<p>The full DMG contains an already-compiled SpeechRestruct application, its speech engine, its editing runtime, and the included models. Your friend should not need to compile code, install Python, or obtain a separate default language model. Opening the DMG mounts an installation window; dragging SpeechRestruct into Applications copies the complete application bundle, including those resources.</p>
+<ol><li><a href="../../#install">Download the matching Mac disk image</a>.</li><li>Open the DMG and drag SpeechRestruct into Applications.</li><li>Open the app from Applications rather than leaving it running inside the mounted image.</li><li>Choose the recommended model or configure a custom local model.</li><li>Enable the requested operating-system permissions and test an ordinary text field.</li></ol>
+<p>Early Mac builds use ad-hoc signing and are not Apple-notarized. macOS may show a warning or prevent launch. Do not disable Gatekeeper or other system protections. Consult <a href="https://support.apple.com/en-us/102445">Apple's guidance on opening apps safely</a> and the project's release notes. A warning is a reason to inspect the source of a download, not a reason to grant an app every permission.</p>
+<h2>Why are microphone and Accessibility permissions needed?</h2>
+<p>Microphone access lets the app record your speech. Accessibility access enables the global shortcut and the mechanism used to insert edited text into another application. These are separate system permissions. Installing the app does not grant them automatically, and the app cannot enable them for itself. Use the setup controls and System Settings → Privacy &amp; Security, following macOS's prompts.</p>
+<p>If you enable a permission and the app still cannot use it, follow any restart instruction shown by macOS and reopen SpeechRestruct from Applications. Check the app name and location when changing permission entries. Repeatedly launching copies from Downloads and from a mounted DMG can make it harder to identify the copy you intend to authorize.</p>
+<h2>Dictation and editing on Mac</h2>
+<p>Focus a normal text field and hold <kbd>Control</kbd> + <kbd>Option</kbd> while speaking. Release to finish, or double-tap for hands-free recording. Escape cancels. The capture stays in memory, and transcription begins after recording stops. The default language model may begin loading during recording to reduce some of the later wait. Only the edited text is eligible for insertion.</p>
+<p>Try the first recording in a plain text editor. Keep the original field focused until processing finishes. The app excludes secure text fields and checks that the destination still matches. If the destination changes, use the edited result in History instead. System permissions and protected application controls can still prevent insertion, so compatibility should be tested with the apps you use.</p>
+<h2>Which model and files does it use?</h2>
+<p>The recommended path uses Whisper Small English and Qwen2.5 1.5B Instruct locally through bundled command-line engines. The initial Mac runtimes are CPU builds; this preview does not claim GPU acceleration. Models occupy substantial disk space and RAM during processing. Their workers are stopped after the session, while the small desktop interface remains available.</p>
+<p>You can select an instruction-tuned GGUF file without copying it, or connect a local Ollama or compatible server. Keep a selected GGUF in the same location, and use Test model before recording. The Mac model conversion can differ from the Windows distribution, so quality and performance should be checked on the actual computer rather than assumed from Windows results.</p>
+<h2>Preview status and differences from Windows</h2>
+<p>The Mac application and packaged runtimes have been built through GitHub's macOS workflow. This does not establish an end-to-end microphone, shortcut, or insertion test on your particular Mac. The preview needs feedback from real devices. The current Mac version uses the system-default microphone and does not yet include the Windows personal dictionary or microphone-device picker. Its memory display reports app peak memory and system capacity rather than the Windows combined live-worker overlay.</p>
+<p>The native interface includes settings, a floating control, model selection, and up to 50 edited history entries. History is encrypted using a key stored in the user's Keychain. Closing settings keeps the background tool available; Quit stops its owned workers. See the <a href="https://github.com/luccadfoli/SpeechRestruct/blob/main/macos/README.md">Mac release and validation notes</a> for current details and the <a href="../faq/">FAQ</a> for general dictation behavior.</p>
+</div>
+    </article>
+    <aside class="article-cta" aria-label="Download SpeechRestruct"><h2>Try it with your own words</h2><p>Windows installer and Mac preview downloads, with the recommended local models included.</p><a class="download" href="../../#install">Get SpeechRestruct</a></aside>
+    <nav class="related-guides" aria-label="More guides"><h2>More practical guides</h2><p><a href="../">Browse all guides</a> · <a href="../faq/">Frequently asked questions</a></p></nav>
+  </main>
+  <footer class="site-footer shell"><nav aria-label="Project and contact links"><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct/releases">GitHub releases</a><a href="https://www.linkedin.com/in/lucca-df-oliveira">LinkedIn</a><a href="mailto:luccadfoli@gmail.com">Contact Lucca</a></nav><p>Built with <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a>, <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> and <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen</a>. <a href="https://jrsoftware.org/isinfo.php">Inno Setup</a> packages the Windows installer. Component notices are included with the project.</p></footer>
+</body>
+</html>

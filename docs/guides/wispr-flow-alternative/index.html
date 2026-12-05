@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151c">
+  <title>An Offline Wispr Flow Alternative: Local AI Dictation | SpeechRestruct</title>
+  <meta name="description" content="Compare local and cloud AI dictation, understand the privacy and hardware trade-offs, and see whether SpeechRestruct fits your Windows or Mac workflow.">
+  <link rel="canonical" href="https://luccadfoli.github.io/SpeechRestruct/guides/wispr-flow-alternative/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SpeechRestruct">
+  <meta property="og:title" content="An Offline Wispr Flow Alternative: Local AI Dictation | SpeechRestruct">
+  <meta property="og:description" content="Compare local and cloud AI dictation, understand the privacy and hardware trade-offs, and see whether SpeechRestruct fits your Windows or Mac workflow.">
+  <meta property="og:url" content="https://luccadfoli.github.io/SpeechRestruct/guides/wispr-flow-alternative/">
+  <meta property="og:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <meta property="og:image:alt" content="SpeechRestruct desktop dictation settings">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="An Offline Wispr Flow Alternative: Local AI Dictation | SpeechRestruct">
+  <meta name="twitter:description" content="Compare local and cloud AI dictation, understand the privacy and hardware trade-offs, and see whether SpeechRestruct fits your Windows or Mac workflow.">
+  <meta name="twitter:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "name": "Looking for an offline alternative to Wispr Flow?", "headline": "Looking for an offline alternative to Wispr Flow?", "description": "Compare local and cloud AI dictation, understand the privacy and hardware trade-offs, and see whether SpeechRestruct fits your Windows or Mac workflow.", "url": "https://luccadfoli.github.io/SpeechRestruct/guides/wispr-flow-alternative/", "inLanguage": "en", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Lucca DF Oliveira", "url": "https://www.linkedin.com/in/lucca-df-oliveira"}, "isPartOf": {"@type": "WebSite", "name": "SpeechRestruct", "url": "https://luccadfoli.github.io/SpeechRestruct/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SpeechRestruct", "item": "https://luccadfoli.github.io/SpeechRestruct/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/"}, {"@type": "ListItem", "position": 3, "name": "Looking for an offline alternative to Wispr Flow?", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/wispr-flow-alternative/"}]}]}</script>
+  <link rel="icon" href="../../assets/icon.ico">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="../../"><img src="../../assets/icon.ico" alt="" width="32" height="32">SpeechRestruct</a>
+    <nav aria-label="Main navigation"><a href="../../#install">Download</a><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct">GitHub</a></nav>
+  </header>
+  <main class="shell reading" id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Guides</a> / Article</nav>
+    <article>
+      <header class="article-header"><p class="eyebrow">Local dictation · Practical guides</p><h1>Looking for an offline alternative to Wispr Flow?</h1><p class="article-meta">By <a href="https://www.linkedin.com/in/lucca-df-oliveira">Lucca DF Oliveira</a> · Updated <time datetime="2026-12-05">5 December 2026</time></p></header>
+      <div class="article-body">
+<p class="lead">SpeechRestruct is a local dictation app for people who want speech recognition and AI editing on their own computer. It is worth considering if your priority is offline use and control over local models. It is a smaller project with a Mac preview, and its editing quality still has limits.</p>
+<h2>What makes dictation feel like writing?</h2>
+<p>Basic transcription records words. AI dictation adds another step: it edits the transcript into readable text. That can mean removing an accidental repeated word, adding punctuation, or separating a clear set of tasks into a list. SpeechRestruct performs speech recognition with Whisper and uses a local language model for editing. The recommended download includes Qwen2.5 1.5B Instruct, so the default setup does not require a separate model-server installation.</p>
+<p>The app records until you finish, then transcribes and edits the complete recording within the model's context limits. It inserts the finished result into the field you started from when that destination can still be verified. This final-result workflow is useful for corrections made near the end of a sentence, though the small model can still misinterpret them.</p>
+<h2>Local processing and privacy controls are different choices</h2>
+<p>Wispr Flow's <a href="https://wisprflow.ai/privacy">official privacy page</a> describes sending dictation audio to its servers over an encrypted connection for transcription. It also describes controls for training, cloud storage, and local history. Turning off cloud storage is a different question from where transcription runs. Check the current vendor documentation when comparing products; settings and capabilities can change.</p>
+<p>SpeechRestruct's recommended configuration runs the speech and editing models locally. Audio and raw transcripts remain in memory, while the app stores up to 50 edited results on the device. Using your own local model server requires checking that the server itself uses local weights rather than forwarding requests elsewhere. See the <a href="../private-speech-to-text/">privacy and data-flow guide</a> for the distinction.</p>
+<div class="table-scroll"><table><caption>Choosing a processing model</caption><thead><tr><th>Question</th><th>What to check</th><th>SpeechRestruct's approach</th></tr></thead><tbody>
+<tr><td>Can I dictate offline?</td><td>Whether recognition and editing need a remote service</td><td>The bundled configuration works locally after installation</td></tr>
+<tr><td>Can I choose the editor model?</td><td>Supported local runtimes and model formats</td><td>Included model, GGUF file, Ollama, or a compatible local server</td></tr>
+<tr><td>Where does the compute happen?</td><td>Local RAM and CPU versus a remote service</td><td>Your computer carries the model workload</td></tr>
+<tr><td>Will every correction be right?</td><td>Real examples from your own speech</td><td>No accuracy guarantee; review names, quantities, and conditions</td></tr>
+</tbody></table></div>
+<h2>Who is a local alternative useful for?</h2>
+<p>Local dictation is useful when you work without a dependable connection, prefer not to upload your voice for processing, or want to experiment with your own editing model. Drafting a message, outlining an idea, and capturing a checklist are practical places to start. Keep normal keyboard editing available: the purpose is to reduce typing, not to remove your ability to inspect and correct the result.</p>
+<p>There are trade-offs. The models occupy disk space and use memory while processing. Loading a model can add a delay after you speak. A small local editor can miss a correction or choose the wrong layout. A larger model may improve some tasks but consume more RAM and take longer to run. SpeechRestruct does not claim to outperform every commercial dictation product.</p>
+<h2>Try the workflow on your computer</h2>
+<ol><li><a href="../../#install">Download the appropriate installer</a>. Windows uses an EXE; Mac preview downloads use DMG disk images.</li><li>Start with the included recommended model so the first test has fewer setup variables.</li><li>Focus an ordinary text field. Hold Ctrl + Win on Windows, or Control + Option on Mac, and speak.</li><li>Release the shortcut and wait for transcription and restructuring to finish.</li><li>Check the result for omissions, corrections, and formatting before sending it.</li></ol>
+<p>For a useful test, dictate a normal paragraph, a three-step task list with details, and a sentence containing an explicit correction. Compare the meaning of the result, not just whether the punctuation looks polished. A short shopping sentence can remain readable prose; <a href="../ai-dictation-formatting/">good formatting does not mean turning every sentence into bullets</a>.</p>
+<h2>Windows and Mac availability</h2>
+<p>The Windows download includes the runtimes and recommended models. The Mac port has separate Apple silicon and Intel builds targeting macOS 13.3 or later. It is a preview: the interface and operating-system integration differ, and real-device testing remains important. Read the <a href="../offline-dictation-windows/">Windows guide</a> or <a href="../local-dictation-macos/">Mac guide</a> before installing.</p>
+<p class="note">SpeechRestruct is an independent project and is not affiliated with Wispr Flow. Wispr Flow is a separate product; Whisper is the speech-recognition model used by SpeechRestruct.</p>
+</div>
+    </article>
+    <aside class="article-cta" aria-label="Download SpeechRestruct"><h2>Try it with your own words</h2><p>Windows installer and Mac preview downloads, with the recommended local models included.</p><a class="download" href="../../#install">Get SpeechRestruct</a></aside>
+    <nav class="related-guides" aria-label="More guides"><h2>More practical guides</h2><p><a href="../">Browse all guides</a> · <a href="../faq/">Frequently asked questions</a></p></nav>
+  </main>
+  <footer class="site-footer shell"><nav aria-label="Project and contact links"><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct/releases">GitHub releases</a><a href="https://www.linkedin.com/in/lucca-df-oliveira">LinkedIn</a><a href="mailto:luccadfoli@gmail.com">Contact Lucca</a></nav><p>Built with <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a>, <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> and <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen</a>. <a href="https://jrsoftware.org/isinfo.php">Inno Setup</a> packages the Windows installer. Component notices are included with the project.</p></footer>
+</body>
+</html>
