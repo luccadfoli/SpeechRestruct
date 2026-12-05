@@ -177,6 +177,31 @@ ARTICLES = [
 <p>Use the <a href="../offline-dictation-windows/">Windows setup guide</a>, <a href="../local-dictation-macos/">Mac preview guide</a>, and <a href="../private-speech-to-text/">privacy guide</a> alongside your model server's own documentation. The right choice is the smallest configuration that handles your actual examples acceptably, within the memory and waiting time you are comfortable with.</p>
 '''
     },
+    {
+        'slug': 'speechrestruct-011-update',
+        'title': 'SpeechRestruct 0.11 Update: Chat with AI and Separate Local Histories',
+        'heading': 'SpeechRestruct 0.11: Chat with AI, larger histories, and easier updates',
+        'description': 'See what changed in SpeechRestruct 0.11: local Chat with AI, separate 100-item histories, pinning and renaming, individual deletion, and a built-in update link.',
+        'summary': 'A practical tour of the new chat mode, history controls, and installation updates.',
+        'body': '''
+<p class="lead">SpeechRestruct 0.11 adds a separate way to talk directly with your local language model. It also expands both history views to 100 entries, adds more control over saved items, and makes it easier to find the latest release.</p>
+<h2>Chat with AI is separate from dictation</h2>
+<p>Use <strong>Chat with AI</strong> when you want the selected local model to answer what you said. Use ordinary dictation when you want SpeechRestruct to clean up your words and insert the edited result into the application you are using. Keeping these workflows separate prevents a spoken question from unexpectedly becoming an answer in your document.</p>
+<p>Chat supports typed messages and voice input, keeps recent turns as context for follow-up questions, and shows generation progress. It uses the local model selected in Local AI, including the recommended Qwen2.5 1.5B Instruct setup or a supported local model you configure yourself. Chat messages stay on the computer; no cloud account is required by the bundled workflow.</p>
+<h2>Two histories, each limited to 100 entries</h2>
+<p><strong>Dictations</strong> contains edited results from voice typing. <strong>AI chats</strong> contains conversations with the local model. They are stored separately so a long chat does not crowd out dictation results. Each history keeps up to 100 entries and removes older unpinned entries when it reaches capacity.</p>
+<p>AI chat entries can be renamed, pinned, opened again, or deleted individually. Pinned conversations are protected from automatic cleanup. Dictation results can also be deleted one at a time, rather than requiring you to clear the entire history. The Windows files are protected for the signed-in account, and the Mac preview encrypts its history with a Keychain-backed key.</p>
+<h2>Check for Updates opens the official website</h2>
+<p>The settings window now includes <strong>Check for Updates</strong>. Clicking it opens the SpeechRestruct website in the computer's default browser, where the current Windows installer, Mac preview downloads, release notes, and guides are published. The app does not silently download or replace itself; you stay in control of the update.</p>
+<p>After installing a new release, open the app's settings and confirm the version if you are troubleshooting. If Windows shows an unsigned-publisher warning, verify that the installer came from the project's GitHub release before choosing whether to continue. Keep operating-system security protections enabled.</p>
+<h2>What is still unchanged?</h2>
+<p>SpeechRestruct remains a local, final-result dictation workflow. It records until you finish, transcribes the complete recording, restructures it with the selected local editor, and inserts only the edited result when the destination can be verified. It does not stream raw words into your field while you speak. Review names, numbers, corrections, and conditions before sending important text.</p>
+<p>The Windows release is the most complete build. The Mac version remains a preview with separate Apple silicon and Intel packages and requires real-device permission and insertion testing. Read the <a href="../offline-dictation-windows/">Windows setup guide</a>, <a href="../local-dictation-macos/">Mac preview guide</a>, and <a href="../private-speech-to-text/">privacy guide</a> for the current limitations.</p>
+<h2>Try the update</h2>
+<ol><li>Download the current installer from the <a href="../../#install">SpeechRestruct website</a> or its linked GitHub release.</li><li>Open the app and select <strong>Chat with AI</strong> to start a separate local conversation.</li><li>Try pinning, renaming, and deleting a chat, then compare it with the Dictations history.</li><li>Use <strong>Check for Updates</strong> whenever you want to return to the official download page.</li></ol>
+<p class="note">SpeechRestruct 0.11 is an independent open-source project. The bundled speech and language runtimes and model files have their own licenses; consult the repository notices before redistributing a build.</p>
+'''
+    },
 ]
 
 FAQ = [

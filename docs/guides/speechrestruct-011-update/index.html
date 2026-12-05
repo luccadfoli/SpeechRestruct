@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151c">
+  <title>SpeechRestruct 0.11 Update: Chat with AI and Separate Local Histories</title>
+  <meta name="description" content="See what changed in SpeechRestruct 0.11: local Chat with AI, separate 100-item histories, pinning and renaming, individual deletion, and a built-in update link.">
+  <link rel="canonical" href="https://luccadfoli.github.io/SpeechRestruct/guides/speechrestruct-011-update/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SpeechRestruct">
+  <meta property="og:title" content="SpeechRestruct 0.11 Update: Chat with AI and Separate Local Histories">
+  <meta property="og:description" content="See what changed in SpeechRestruct 0.11: local Chat with AI, separate 100-item histories, pinning and renaming, individual deletion, and a built-in update link.">
+  <meta property="og:url" content="https://luccadfoli.github.io/SpeechRestruct/guides/speechrestruct-011-update/">
+  <meta property="og:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <meta property="og:image:alt" content="SpeechRestruct desktop dictation settings">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SpeechRestruct 0.11 Update: Chat with AI and Separate Local Histories">
+  <meta name="twitter:description" content="See what changed in SpeechRestruct 0.11: local Chat with AI, separate 100-item histories, pinning and renaming, individual deletion, and a built-in update link.">
+  <meta name="twitter:image" content="https://luccadfoli.github.io/SpeechRestruct/assets/app.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "name": "SpeechRestruct 0.11: Chat with AI, larger histories, and easier updates", "headline": "SpeechRestruct 0.11: Chat with AI, larger histories, and easier updates", "description": "See what changed in SpeechRestruct 0.11: local Chat with AI, separate 100-item histories, pinning and renaming, individual deletion, and a built-in update link.", "url": "https://luccadfoli.github.io/SpeechRestruct/guides/speechrestruct-011-update/", "inLanguage": "en", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Lucca Oliveira", "url": "https://www.linkedin.com/in/lucca-df-oliveira"}, "isPartOf": {"@type": "WebSite", "name": "SpeechRestruct", "url": "https://luccadfoli.github.io/SpeechRestruct/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SpeechRestruct", "item": "https://luccadfoli.github.io/SpeechRestruct/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/"}, {"@type": "ListItem", "position": 3, "name": "SpeechRestruct 0.11: Chat with AI, larger histories, and easier updates", "item": "https://luccadfoli.github.io/SpeechRestruct/guides/speechrestruct-011-update/"}]}]}</script>
+  <link rel="icon" href="../../assets/icon.ico">
+  <link rel="stylesheet" href="../../styles.css?v=54a9da0fe31f">
+</head>
+<body class="guide-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="../../"><img src="../../assets/icon.ico" alt="" width="32" height="32">SpeechRestruct</a>
+    <nav aria-label="Main navigation"><a href="../../#install">Download</a><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct">GitHub</a></nav>
+  </header>
+  <main class="shell reading" id="content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Guides</a> / Article</nav>
+    <article>
+      <header class="article-header"><p class="eyebrow">Local dictation · Practical guides</p><h1>SpeechRestruct 0.11: Chat with AI, larger histories, and easier updates</h1><p class="article-meta">By <a rel="author" href="https://www.linkedin.com/in/lucca-df-oliveira">Lucca Oliveira</a><span aria-hidden="true"> · </span><span>Updated <time datetime="2026-12-05">5 December 2026</time></span></p></header>
+      <div class="article-body">
+<p class="lead">SpeechRestruct 0.11 adds a separate way to talk directly with your local language model. It also expands both history views to 100 entries, adds more control over saved items, and makes it easier to find the latest release.</p>
+<h2>Chat with AI is separate from dictation</h2>
+<p>Use <strong>Chat with AI</strong> when you want the selected local model to answer what you said. Use ordinary dictation when you want SpeechRestruct to clean up your words and insert the edited result into the application you are using. Keeping these workflows separate prevents a spoken question from unexpectedly becoming an answer in your document.</p>
+<p>Chat supports typed messages and voice input, keeps recent turns as context for follow-up questions, and shows generation progress. It uses the local model selected in Local AI, including the recommended Qwen2.5 1.5B Instruct setup or a supported local model you configure yourself. Chat messages stay on the computer; no cloud account is required by the bundled workflow.</p>
+<h2>Two histories, each limited to 100 entries</h2>
+<p><strong>Dictations</strong> contains edited results from voice typing. <strong>AI chats</strong> contains conversations with the local model. They are stored separately so a long chat does not crowd out dictation results. Each history keeps up to 100 entries and removes older unpinned entries when it reaches capacity.</p>
+<p>AI chat entries can be renamed, pinned, opened again, or deleted individually. Pinned conversations are protected from automatic cleanup. Dictation results can also be deleted one at a time, rather than requiring you to clear the entire history. The Windows files are protected for the signed-in account, and the Mac preview encrypts its history with a Keychain-backed key.</p>
+<h2>Check for Updates opens the official website</h2>
+<p>The settings window now includes <strong>Check for Updates</strong>. Clicking it opens the SpeechRestruct website in the computer's default browser, where the current Windows installer, Mac preview downloads, release notes, and guides are published. The app does not silently download or replace itself; you stay in control of the update.</p>
+<p>After installing a new release, open the app's settings and confirm the version if you are troubleshooting. If Windows shows an unsigned-publisher warning, verify that the installer came from the project's GitHub release before choosing whether to continue. Keep operating-system security protections enabled.</p>
+<h2>What is still unchanged?</h2>
+<p>SpeechRestruct remains a local, final-result dictation workflow. It records until you finish, transcribes the complete recording, restructures it with the selected local editor, and inserts only the edited result when the destination can be verified. It does not stream raw words into your field while you speak. Review names, numbers, corrections, and conditions before sending important text.</p>
+<p>The Windows release is the most complete build. The Mac version remains a preview with separate Apple silicon and Intel packages and requires real-device permission and insertion testing. Read the <a href="../offline-dictation-windows/">Windows setup guide</a>, <a href="../local-dictation-macos/">Mac preview guide</a>, and <a href="../private-speech-to-text/">privacy guide</a> for the current limitations.</p>
+<h2>Try the update</h2>
+<ol><li>Download the current installer from the <a href="../../#install">SpeechRestruct website</a> or its linked GitHub release.</li><li>Open the app and select <strong>Chat with AI</strong> to start a separate local conversation.</li><li>Try pinning, renaming, and deleting a chat, then compare it with the Dictations history.</li><li>Use <strong>Check for Updates</strong> whenever you want to return to the official download page.</li></ol>
+<p class="note">SpeechRestruct 0.11 is an independent open-source project. The bundled speech and language runtimes and model files have their own licenses; consult the repository notices before redistributing a build.</p>
+</div>
+    </article>
+    <aside class="article-cta" aria-label="Download SpeechRestruct"><h2>Try it with your own words</h2><p>Windows installer and Mac preview downloads, with the recommended local models included.</p><a class="download" href="../../#install">Get SpeechRestruct</a></aside>
+    <nav class="related-guides" aria-label="More guides"><h2>More practical guides</h2><p><a href="../">Browse all guides</a> · <a href="../faq/">Frequently asked questions</a></p></nav>
+  </main>
+  <footer class="site-footer shell"><nav aria-label="Project and contact links"><a href="../../guides/">Guides</a><a href="https://github.com/luccadfoli/SpeechRestruct/releases">GitHub releases</a><a href="https://www.linkedin.com/in/lucca-df-oliveira">LinkedIn</a><a href="mailto:luccadfoli@gmail.com">Contact Lucca</a></nav><p>Built with <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a>, <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> and <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen</a>. <a href="https://jrsoftware.org/isinfo.php">Inno Setup</a> packages the Windows installer. Component notices are included with the project.</p></footer>
+</body>
+</html>
