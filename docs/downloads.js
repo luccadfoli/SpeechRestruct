@@ -47,7 +47,7 @@ async function showDownloadCount() {
       url = next;
     }
     if (!found || !Number.isSafeInteger(total)) throw new Error('No installer downloads');
-    counter.textContent = `${new Intl.NumberFormat().format(total)} total installer ${total === 1 ? 'download' : 'downloads'} on GitHub`;
+    counter.textContent = `${new Intl.NumberFormat().format(total)} total installer ${total === 1 ? 'download' : 'downloads'} across all Windows and Mac releases on GitHub`;
     const macs = [...available].filter(name => name.endsWith('.dmg'));
     macStatus.textContent = macs.length === 2 ? 'macOS 13.3+ · disk image · local models included · preview' :
       macs.length === 1 ? 'One Mac build is available. The other architecture is still being prepared.' :
